@@ -44,6 +44,34 @@ function paragraphs(file) {
   return fs.readFileSync(file, "utf8").split(/\n\s*\n/);
 }
 
+test("the vector counts the documents quote are the counts the vector files hold", () => {
+  // The one-liner, the 60-second start and the SPEC all quote how many interop vectors
+  // exist. Those numbers drifted once already (a summary line said thirteen while the
+  // file held fourteen, and a later paragraph still said "all ten"). The vector file is
+  // the only place the count is allowed to come from.
+  const words = { 4: "four", 14: "fourteen", 18: "eighteen" };
+  const main = JSON.parse(fs.readFileSync(path.join(root, "vectors", "vectors.json"), "utf8"));
+  const webauthn = JSON.parse(fs.readFileSync(path.join(root, "vectors", "webauthn.json"), "utf8"));
+  const wn = Array.isArray(webauthn.vectors) ? webauthn.vectors.length : webauthn.vectors;
+  const n = main.vectors.length;
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  const spec = fs.readFileSync(path.join(root, "SPEC.md"), "utf8");
+
+  assert.ok(readme.includes(`${words[n]} interop vectors`), "the one-liner names the count");
+  assert.ok(readme.includes(`all ${n} vectors ok`), "the start block names the count");
+  assert.ok(readme.includes(`holds ${words[n]} vectors`), "the vector section names the count");
+  assert.ok(spec.includes(`${words[n]} vectors`), "the SPEC names the count");
+  assert.ok(fs.readFileSync(path.join(root, "docs", "CHANGELOG.md"), "utf8")
+              .includes(`${words[wn] || wn} vectors`),
+            "the WebAuthn set is counted too");
+
+  for (const stale of ["thirteen interop vectors", "re-derives all ten"]) {
+    for (const doc of docs) {
+      assert.ok(!fs.readFileSync(doc, "utf8").includes(stale), `${path.relative(root, doc)}: ${stale}`);
+    }
+  }
+});
+
 test("there are documents to check", () => {
   assert.ok(docs.length >= 4, `found ${docs.length} markdown files`);
 });

@@ -2,7 +2,7 @@
 
 **One line:** UCAN delegations, invocations and receipts as EIP-712 typed data, so a wallet can show what an AI agent is being allowed to spend — with thirteen interop vectors that JavaScript, Go and Rust all pass.
 
-**60-second start** (Node 22): `npm install && npm test` → `31 tests`; then `node vectors/check.js` → `all 14 vectors ok`.
+**60-second start** (Node 22): `npm install && npm test` → `36 tests`; then `node vectors/check.js` → `all 14 vectors ok`.
 
 **Read next:** [SPEC.md](SPEC.md) (1.0-rc1) · [docs/GUIDE.md](docs/GUIDE.md) (wallet → verification → budget → receipt, with the commands) · [docs/DIVERGENCES.md](docs/DIVERGENCES.md) (what three implementations disagreed about, and how it was settled).
 
@@ -27,7 +27,8 @@ Everything here runs offline with fixed keys, so it is reproducible.
 
 ```
 npm install
-npm test                  # 31 tests (signature, chain, attenuation, service, concurrency, windows, receipt files)
+npm test                  # 36 tests (signature, chain, attenuation, service, concurrency, windows,
+                          # receipt files, and the documents' own citations)
 npm run demo              # owner -> agent -> service, 3 payments, 3 attack cases
 npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector

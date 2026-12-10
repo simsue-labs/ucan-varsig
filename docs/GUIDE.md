@@ -15,7 +15,7 @@ do I show what happened?*
 
 ```bash
 npm install
-npm test            # 31 tests
+npm test            # 36 tests
 npm run demo        # the whole flow, 2 approvals and 1 refusal, plus 3 attack cases
 ```
 

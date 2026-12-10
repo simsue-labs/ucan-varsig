@@ -51,6 +51,10 @@ cd interop/go && go run . ../../vectors/vectors.json
 cd interop/rust && cargo run --release -- ../../vectors/vectors.json
 ```
 
+The divergences found while making the three readers agree — the recovery byte, `uint8`,
+JSON number precision, array hashing, domain field order and hex handling — are listed with
+their resolutions in `docs/DIVERGENCES.md`; that list is itself a milestone 2 deliverable.
+
 ## Why EIP-712 and not another signature envelope
 
 The wallet is the bottleneck. If a delegation is a CBOR blob signed with a raw

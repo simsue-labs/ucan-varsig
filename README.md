@@ -2,7 +2,7 @@
 
 **One line:** UCAN delegations, invocations and receipts as EIP-712 typed data, so a wallet can show what an AI agent is being allowed to spend — with thirteen interop vectors that JavaScript, Go and Rust all pass.
 
-**60-second start** (Node 22): `npm install && npm test` → `27 tests`; then `node vectors/check.js` → `all 13 vectors ok`.
+**60-second start** (Node 22): `npm install && npm test` → `31 tests`; then `node vectors/check.js` → `all 13 vectors ok`.
 
 **Read next:** [SPEC.md](SPEC.md) (1.0-rc1) · [vectors/vectors.json](vectors/vectors.json) · [docs/DIVERGENCES.md](docs/DIVERGENCES.md) (what three implementations disagreed about, and how it was settled).
 
@@ -27,12 +27,13 @@ Everything here runs offline with fixed keys, so it is reproducible.
 
 ```
 npm install
-npm test                  # 27 tests (signature, chain, attenuation, service, concurrency, windows)
+npm test                  # 31 tests (signature, chain, attenuation, service, concurrency, windows, receipt files)
 npm run demo              # owner -> agent -> service, 3 payments, 3 attack cases
 npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector
 (cd interop/go && go run . ../../vectors/vectors.json ../../vectors/webauthn.json)      # in Go
 (cd interop/rust && cargo run --release -- ../../vectors/vectors.json ../../vectors/webauthn.json)  # in Rust
+node scripts/verify-receipt.js <receipt.json>             # offline receipt verification
 PORT=8787 npm run serve   # the reference service over HTTP
 ```
 
@@ -146,6 +147,23 @@ running this code.
 `node vectors/check.js` re-derives all ten, and for a rejected vector it also
 checks that the rejection reason matches the one the vector states, so a
 divergence in *why* an implementation says no is caught, not just that it said no.
+
+## A receipt you can verify without the service
+
+`npm run demo` ends with a signed receipt for every invocation. A receipt is a file, and a
+file can be checked by someone who trusts nobody: `scripts/verify-receipt.js` reads it,
+verifies the EIP-712 signature against the issuer it names, optionally pins it to the
+invocation it answers, and refuses one that has settled to no outcome or has no expiry.
+
+```
+node scripts/verify-receipt.js receipt.json --invocation invocation.json
+# valid receipt: paid by did:pkh:eip155:1:0x90F7…
+#   answers invocation 0xe6d7b01d…
+#   expires 2027-01-15T09:00:00.000Z
+```
+
+The tampering test is in `test/receipt-file.test.js`: flip one hex digit of `result` and the
+verifier refuses it, because the signature covers the payload it would be lying about.
 
 ## Replay: one authorisation, one charge
 

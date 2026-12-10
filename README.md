@@ -1,6 +1,6 @@
 # varsig: EIP-712 typed data for UCAN delegations, invocations and receipts
 
-Status: working prototype (phase 0 of the RFP below). MIT.
+Status: working prototype, phase 0. Written against Filecoin Public Goods Funding RFP 3 ("Bridging UCAN to Mainstream Web3, On-Chain Execution and AI Agents"). MIT.
 
 A wallet owner should be able to give an AI agent a narrow, revocable permission
 — "spend up to 5 USDFC on Filecoin Pay for 7 days, only for this payee" — and

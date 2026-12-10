@@ -34,7 +34,7 @@ PORT=8787 npm run serve   # the reference service over HTTP
 The vectors are only a specification if another language can consume them. `interop/go/`
 is a Go program that shares no code with the JavaScript reference: it rebuilds the EIP-712
 type strings from the file, recomputes every digest from the typed data, and recovers the
-signer with go-ethereum's secp256k1. It passes all ten vectors, so the 32 bytes a wallet
+signer with go-ethereum's secp256k1. It passes all thirteen vectors, so the 32 bytes a wallet
 signs and the address that comes back are properties of the format rather than of one
 library.
 
@@ -107,7 +107,7 @@ new capability does not need a new verifier:
 
 ## Test vectors
 
-`vectors/vectors.json` holds ten vectors. Each carries `domain`, `types`,
+`vectors/vectors.json` holds thirteen vectors (the twelve milestone 1 asks for, plus the receipt). Each carries `domain`, `types`,
 `message` (the EIP-712 struct), `digest`, `signature`, the signer and the
 expected outcome, so a Rust or Go implementation can check itself without
 running this code.
@@ -123,6 +123,9 @@ running this code.
 | `invocation:wrong-audience` | reject an invocation addressed to another service |
 | `invocation:expired` | reject at `exp` |
 | `invocation:wrong-signer` | reject when `iss` claims one key but the signature recovers to another |
+| `invocation:not-yet-valid` | reject (`not valid before`) when the invocation's own `nbf` is in the future |
+| `invocation:outlives-delegation` | reject an invocation whose `exp` is later than its delegation's |
+| `delegation:attenuated` | accept a two-link chain whose child is narrower and shorter than its parent (`chainNames`) |
 | `receipt:valid` | accept the receipt the service returns |
 
 `node vectors/check.js` re-derives all ten, and for a rejected vector it also

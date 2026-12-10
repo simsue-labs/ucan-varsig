@@ -31,7 +31,14 @@ for (const v of data.vectors) {
   const claimed = (v.signer ?? v.messagePlain.iss).split(':').pop();
   if (getAddress(signer) !== claimed) problems.push(`signer ${signer} != ${v.signer ?? v.messagePlain.iss}`);
 
-  const chain = [data.vectors.find((x) => x.name === 'delegation:valid')].map((x) => ({ payload: x.messagePlain, sig: x.signature }));
+  // A vector may name the chain it is checked against (a two-link chain for an attenuated
+  // child); the default is the single good delegation.
+  const names = v.chainNames ?? ['delegation:valid'];
+  const chain = names.map((n) => {
+    const x = data.vectors.find((y) => y.name === n);
+    if (!x) throw new Error('vector names an unknown chain member: ' + n);
+    return { payload: x.messagePlain, sig: x.signature };
+  });
   try {
     if (v.kind === 'Delegation') validateChain([{ payload: v.messagePlain, sig: v.signature }], { now: v.expect.now });
     if (v.kind === 'Invocation') validateInvocation({ payload: v.messagePlain, sig: v.signature }, chain, { audience: service.serviceDid, now: v.expect.now });

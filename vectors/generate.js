@@ -99,6 +99,18 @@ const future = await signDelegation(owner, {
 });
 push('delegation:not-yet-valid', future, { chain: 'rejected', reason: 'not valid before', now: NOW });
 
+// 3d. An attenuated child delegation (narrower limit, shorter expiry) is a valid chain
+//     link: an implementation that rejects every child delegation would fail this.
+const attenuated = await signDelegation(agent, {
+  aud: didPkh(interloper.address),
+  nbf: NOW,
+  exp: NOW + 3600,
+  nnc: 'vec-delegation-attenuated',
+  att: [{ with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1, currency: 'USDFC', payeeAllow: ['f01234'] } }],
+  prf: [digest(goodDelegation)],
+});
+push('delegation:attenuated', attenuated, { chain: 'accepted', now: NOW }, { chainNames: ['delegation:valid', 'delegation:attenuated'] });
+
 // 4. A valid invocation against the good delegation.
 const service = createService({ privateKey: '0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6', clock: () => NOW });
 const goodInvocation = await signInvocation(agent, {
@@ -145,6 +157,31 @@ const forged = await signInvocation(interloper, {
   prf: [digest(goodDelegation)],
 });
 push('invocation:wrong-signer', forged, { invocation: 'rejected', reason: 'signature does not match', now: NOW }, { actualSigner: didPkh(interloper.address) });
+
+// 5d. An invocation that is not valid yet: its nbf is in the future, so a verifier that
+//     only looks at exp would let a pre-signed permission be spent early.
+const invFuture = await signInvocation(agent, {
+  aud: service.serviceDid,
+  nbf: NOW + 3600,
+  exp: NOW + 7200,
+  nnc: 'vec-invocation-not-yet-valid',
+  cap: { with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1, currency: 'USDFC', payeeAllow: ['f01234'] } },
+  args: { amount: 1, currency: 'USDFC', payee: 'f01234' },
+  prf: [digest(goodDelegation)],
+});
+push('invocation:not-yet-valid', invFuture, { invocation: 'rejected', reason: 'not valid before', now: NOW });
+
+// 5e. An invocation that outlives the delegation it names: the receipt would stay valid
+//     after the authority behind it has expired.
+const invOutliving = await signInvocation(agent, {
+  aud: service.serviceDid,
+  exp: NOW + 8 * 24 * 3600,
+  nnc: 'vec-invocation-outlives',
+  cap: { with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1, currency: 'USDFC', payeeAllow: ['f01234'] } },
+  args: { amount: 1, currency: 'USDFC', payee: 'f01234' },
+  prf: [digest(goodDelegation)],
+});
+push('invocation:outlives-delegation', invOutliving, { invocation: 'rejected', reason: 'outlives the delegation', now: NOW });
 
 // 6. The receipt the service returns for the good invocation.
 const result = await service.invoke({ chain: [goodDelegation], invocation: goodInvocation });

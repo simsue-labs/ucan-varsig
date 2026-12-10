@@ -222,7 +222,7 @@ pending-copy-not-awaited) keep them honest.
 `node scripts/mutation_check.mjs` breaks one rule at a time and requires the
 suite to notice: the caveat upper bound, the parent→child link, the proof link,
 the replay guard, the concurrency reservation and the invocation window. Last run:
-**8/8 caught** (27 tests). The first run caught 3/4 and exposed a real gap — nothing tested an
+**8/8 caught** (on the 31-test suite). The first run caught 3/4 and exposed a real gap — nothing tested an
 unlinked chain whose capability *was* covered — which is now `a delegation signed
 by a party the parent never authorised is rejected`. The concurrency pair was
 added after the tests were written, and both mutants are caught.

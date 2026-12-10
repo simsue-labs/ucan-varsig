@@ -110,6 +110,17 @@ export function validateInvocation(invocation, chain, { audience, now = Math.flo
     throw new Error('invocation is addressed to a different service');
   }
   if (Number(inv.exp) <= now) throw new Error('invocation expired');
+  // The invocation's own validity window must sit inside the leaf's. Without this,
+  // an invocation written to start later is spendable now (a scheduled or stolen
+  // authorisation consumed early), and one that outlives its delegation would be
+  // honoured after the authority it rests on has expired.
+  if (Number(inv.nbf ?? 0) > now) throw new Error(`invocation not valid before ${inv.nbf}`);
+  if (Number(inv.exp) > Number(leaf.payload.exp)) {
+    throw new Error('invocation outlives the delegation it names');
+  }
+  // An invocation that starts earlier than its delegation is left alone: its
+  // validity is the intersection of the two windows, so it cannot be used before
+  // the delegation is valid. Only the far end is a real gap, hence the check above.
   if (!inv.prf.includes(digest(chain[chain.length - 1]))) {
     throw new Error('invocation does not name the leaf delegation as proof');
   }

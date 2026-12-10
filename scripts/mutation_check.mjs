@@ -44,6 +44,20 @@ const MUTANTS = [
     breaks: 'a copy that arrives while the first is being signed waits for it',
   },
   {
+    name: 'future-invocation-accepted',
+    file: 'src/verify.js',
+    find: 'if (Number(inv.nbf ?? 0) > now) throw new Error(`invocation not valid before ${inv.nbf}`);',
+    replace: '',
+    breaks: 'an invocation scheduled for later is spendable now',
+  },
+  {
+    name: 'invocation-outlives-delegation',
+    file: 'src/verify.js',
+    find: 'if (Number(inv.exp) > Number(leaf.payload.exp)) {',
+    replace: 'if (false) {',
+    breaks: 'an invocation may claim validity past the delegation it rests on',
+  },
+  {
     name: 'replay-guard-removed',
     file: 'service/server.js',
     find: 'if (prior) {',
@@ -52,7 +66,7 @@ const MUTANTS = [
   },
 ];
 
-const TEST = ['--test', 'test/ucan.test.js', 'test/concurrency.test.js'];
+const TEST = ['--test', 'test/ucan.test.js', 'test/concurrency.test.js', 'test/window.test.js'];
 
 function runSuite() {
   return spawnSync('node', TEST, { encoding: 'utf8' });

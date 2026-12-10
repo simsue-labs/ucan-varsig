@@ -21,7 +21,7 @@ Everything here runs offline with fixed keys, so it is reproducible.
 
 ```
 npm install
-npm test                  # 24 tests (signature, chain, attenuation, service, concurrency)
+npm test                  # 27 tests (signature, chain, attenuation, service, concurrency, windows)
 npm run demo              # owner -> agent -> service, 3 payments, 3 attack cases
 npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector
@@ -126,6 +126,20 @@ into two payments, so the service keys an authorisation by its EIP-712 digest:
 Four tests cover those four sentences (`test/ucan.test.js`), and one of them was
 written because a mutant caught the suite missing the case.
 
+### The invocation's own validity window
+
+An invocation carries `nbf`/`exp` of its own, and the verifier used to check only the
+far end. Two gaps closed (`src/verify.js`, `test/window.test.js`):
+
+- an invocation whose `nbf` is in the future is now refused (`not valid before`), so a
+  scheduled — or stolen-ahead-of-time — authorisation cannot be spent early;
+- an invocation whose `exp` runs past its delegation's is refused (`outlives the
+  delegation`), because the receipt signed for it would stay meaningful after the
+  authority behind it expired.
+
+An invocation that starts *before* its delegation is deliberately still accepted: its
+validity is the intersection of the two windows, so it cannot be used early.
+
 ### Concurrent copies, and the race the guard had
 
 Sequential retries were covered; two copies arriving *together* were not. The
@@ -149,8 +163,8 @@ pending-copy-not-awaited) keep them honest.
 
 `node scripts/mutation_check.mjs` breaks one rule at a time and requires the
 suite to notice: the caveat upper bound, the parent→child link, the proof link,
-the replay guard and the concurrency reservation. Last run: **6/6 caught**
-(24 tests). The first run caught 3/4 and exposed a real gap — nothing tested an
+the replay guard, the concurrency reservation and the invocation window. Last run:
+**8/8 caught** (27 tests). The first run caught 3/4 and exposed a real gap — nothing tested an
 unlinked chain whose capability *was* covered — which is now `a delegation signed
 by a party the parent never authorised is rejected`. The concurrency pair was
 added after the tests were written, and both mutants are caught.

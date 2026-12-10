@@ -1,0 +1,157 @@
+# SPEC — UCAN/varsig over EIP-712
+
+Version 0.1 (draft). This document says exactly what is signed, what a wallet
+shows, and which conversions are normative. It exists so three implementations
+(JS, Rust, Go) can agree byte for byte.
+
+## 1. Domain
+
+```
+name              "UCAN/varsig"
+version           "1"
+chainId           the EVM chain the signer uses (1 in the vectors)
+salt              keccak256("ucan-varsig-v1")
+verifyingContract omitted
+```
+
+The salt is fixed so a signature can never be replayed into another EIP-712
+application that happens to use a struct called `Capability`.
+
+## 2. One primary type per envelope
+
+EIP-712 signs a single struct. A UCAN payload that mixes delegation and
+invocation would be ambiguous to both the encoder and the wallet, so the codec
+defines three envelopes and never unions them:
+
+```
+Capability  { string with; string can; bytes32 nb }
+Delegation  { string iss; string aud; uint64 exp; uint64 nbf; string nnc;
+              Capability[] att; bytes32[] prf }
+Invocation  { string iss; string aud; uint64 exp; string nnc;
+              Capability cap; bytes32 args; bytes32[] prf }
+Receipt     { string iss; string aud; bytes32 inv; uint8 status;
+              bytes32 result; uint64 exp }
+```
+
+`chainId` is part of the domain, so a delegation signed for one chain does not
+verify on another; the structure itself is chain agnostic.
+
+## 3. Identifiers
+
+`iss` and `aud` must be `did:pkh:eip155:<chainId>:<0x address>` (EIP-155
+checksummed in the vectors). The issuer is never taken from a field the caller
+supplies: it is recovered from the signature and compared to `iss`. Two
+different textual forms of the same address are a mismatch, deliberately, so a
+verifier cannot be tricked by casing.
+
+## 4. Hashing the parts EIP-712 cannot carry
+
+Two payload parts are policy, not identity, and are usually long: a
+capability's caveats (`nb`) and an invocation's arguments (`args`). Both are
+bound as `bytes32 = keccak256(canonicalJSON(value))`.
+
+Canonical JSON, normative:
+
+1. Object keys sorted by Unicode code point of the UTF-8 bytes.
+2. No insignificant whitespace: `{"a":1,"b":[2,3]}`.
+3. Strings NFC-normalised, escaped as JSON requires.
+4. Numbers: integers as decimal digits without leading zeros; non-integers as
+   plain decimal (`2.5`), never exponent notation (`2.5e0` is invalid). Floats
+   that cannot be written without an exponent are invalid.
+5. `null`, `true`, `false` as JSON.
+6. Arrays keep their order.
+
+The wallet shows the decoded caveats next to the capability, so what it renders
+is the preimage of the hash it signs (see §7).
+
+## 5. Proofs
+
+`prf` holds the EIP-712 digest of each parent delegation, not a CID of an
+encoded blob. The digest is `hashStruct` over the parent's struct, which is the
+same 32 bytes the parent's signature covers, so:
+
+- a child names its parent exactly (`prf` contains `digest(parent)`);
+- a verifier can check a chain of envelopes it was handed, without re-encoding
+  anything;
+- a receipt can name the invocation it answered (`Receipt.inv`), which makes
+  "what did the agent do" answerable from receipts alone.
+
+## 6. Validation order
+
+A verifier that returns a boolean without saying why invites disagreement
+between implementations. The reference order, which the tests assert:
+
+1. Every envelope's signature recovers to its `iss`.
+2. Every delegation is inside `[nbf, exp]` at the current time.
+3. Chain links: `iss(child) == aud(parent)` and `digest(parent) ∈ prf(child)`.
+4. Temporal attenuation: `exp(child) <= exp(parent)`, `nbf(child) >= nbf(parent)`.
+5. Capability attenuation: every `att` entry of the child is covered by some
+   entry of the parent (§8).
+6. Invocation: `iss(inv) == aud(leaf)`, `aud(inv) == service did`,
+   `prf(inv)` contains `digest(leaf)`, the invoked capability is covered by the
+   leaf, and the invocation's own caveats are inside the leaf's.
+7. Budgets: the service counts cumulative usage itself; a per-call cap is
+   `min(invocation cap, delegated cap)`.
+
+A failure at any step rejects the whole request; partial application is never
+allowed (the service in this repository only debits the ledger on status 0).
+
+## 7. Wallet rendering
+
+`describeDelegation()` returns the object a wallet should display:
+
+```
+title        "Delegate capability"
+issuer, audience
+notBefore, expires    ISO-8601 from the uint64 seconds
+nonce
+capabilities [{ can, with, caveats }]
+proofs       [digest, ...]
+```
+
+The renderer runs off the same struct builder that signs, so a field that is
+not displayed is a field that is not signed. That property is what makes the
+"wallet friction" problem in the RFP solvable rather than merely documented.
+
+## 8. Coverage (attenuation)
+
+`covers(parent, child)` is true iff:
+
+- `with`: equal, or `parent` ends with `*` and `child` starts with the prefix.
+- `can`: same rule.
+- every key of `child.nb` exists in `parent.nb` and satisfies:
+  - `max*`/`limit*`: both numeric, `child <= parent`.
+  - `*Allow`/`*Allowlist`: both arrays, `child ⊆ parent`.
+  - `expiresAt`/`*At`/`until`: both numeric, `child <= parent`.
+  - boolean: equal.
+  - otherwise: canonical JSON equal.
+
+Adding a caveat key the parent never granted is a rejection, not a narrowing:
+the parent did not delegate authority over that dimension.
+
+## 9. Receipt
+
+The receipt is signed by the service and addressed to the invocation issuer:
+
+- `inv`: digest of the invocation envelope (the exact one answered).
+- `status`: 0 accepted, 1 refused.
+- `result`: keccak256(canonical JSON of the outcome object), which includes the
+  amounts, the payee and the running total before and after.
+- `exp`: when the receipt stops being offered as evidence.
+
+An owner can therefore verify, without trusting the service's UI: this
+invocation, for this amount, was answered with this outcome, and here is the
+service's signature over both.
+
+## 10. Not yet specified
+
+- `varsig` with WebAuthn/P-256: the same structs, signed with
+  `secp256r1` and asserted with an authenticator data blob. The pending question
+  is where the authenticator data travels (in the envelope, outside the typed
+  data) and how a verifier binds it to the digest.
+- Multiple recipients, `fct` (facts), and `meta`: kept out of the signed struct
+  in v0.1 because they are not needed for delegation authority, and adding them
+  later changes the digest. A v1 would put `fct`/`meta` behind a
+  `bytes32 fctHash` field in the same way `nb` is handled.
+- The receipt fields above are the proposal; the published Receipt spec is the
+  RFP's editorial work.

@@ -1,0 +1,17 @@
+{
+  "name": "ucan-eip712-varsig",
+  "version": "0.1.0",
+  "description": "EIP-712 varsig codec for UCAN delegations, invocations and receipts, with an AI-agent reference flow",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "demo": "node demo/demo.js",
+    "vectors": "node vectors/generate.js",
+    "serve": "node service/cli.js"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0"
+  }
+}

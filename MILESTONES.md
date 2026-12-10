@@ -13,7 +13,7 @@ commands are in the second column of each table.
 | criterion | status | evidence / command |
 | --- | --- | --- |
 | `SPEC.md` v1 published in the repository | **met, as 1.0-rc1** | `SPEC.md` declares 1.0-rc1 with its status block: type sets, canonical JSON, identifiers, proof binding and validation order are frozen; the tag stays `rc1` because the UCAN maintainers have not reviewed it (§10 also lists what is deliberately unspecified). Calling this v1 while it is unreviewed would be the kind of claim this file exists to avoid. |
-| the suite passes 12 or more vectors including the negative cases | **met: 13** | `node vectors/check.js` → `all 13 vectors ok`. Five are negative: expired, not-yet-valid, expiry boundary, escalated capability, wrong audience, plus the invocation window pair. |
+| the suite passes 12 or more vectors including the negative cases | **met: 14** | `node vectors/check.js` → `all 14 vectors ok`. Five are negative: expired, not-yet-valid, expiry boundary, escalated capability, wrong audience, plus the invocation window pair. |
 | the vector file is regenerated and re-checked by an independent script in CI | **met** | CI runs `node vectors/generate.js && node vectors/check.js` and `node vectors/check-webauthn.js`, then `git diff --exit-code vectors/webauthn.json`. `vectors/check.js` is an independent code path (rebuilds the struct, recomputes the digest, recovers the signer, re-runs the verifier). Two further consumers are in CI as well: `go-interop` and `rust-interop`. |
 | every rule a second implementation must follow is written down in the spec, not only in code | **met** | §1–§9 are normative; §4 carries the canonical-JSON rules and the `message`-versus-`messagePlain` distinction; §6 the validation order; the six reader-level rules that bit the Go and Rust ports are listed in `docs/DIVERGENCES.md`. |
 
@@ -21,7 +21,7 @@ commands are in the second column of each table.
 
 | criterion | status | evidence / command |
 | --- | --- | --- |
-| `vectors.json` passes in JS, Rust and Go inside CI | **met for digests and signers** | JS `test` job, `go-interop` and `rust-interop` jobs all pass 13/13 EIP-712 vectors and 4/4 WebAuthn vectors. Each consumer recomputes the digest and recovers the signer with no shared code. |
+| `vectors.json` passes in JS, Rust and Go inside CI | **met for digests and signers** | JS `test` job, `go-interop` and `rust-interop` jobs all pass 14/14 EIP-712 vectors and 4/4 WebAuthn vectors. Each consumer recomputes the digest and recovers the signer with no shared code. |
 | … returning identical **accept/reject decisions** | **met** | `--auth` in both consumers rebuilds the struct from the payload, verifies the signature against it, and applies the rules: expiry and its boundary, future `nbf`, escalation, attenuation on a two-link chain, the invocation's window, audience, proof linkage and caveat narrowing. All 12 decisions match, with the reference's reason strings (`go run . vectors/vectors.json --auth`, `cargo run --release -- … --auth`). |
 | the reference flow runs from a clean checkout with one command | **met** | `npm run demo` — three payments against a 5 USDFC delegation (2, 2.5, 1) yielding two approvals and one refusal, plus three attack cases rejected with reasons. Offline, fixed keys. |
 | the Filecoin Pay shape (USDFC budget, payee allowlist, expiry) | **met** | The demo delegation is exactly `spend up to 5 USDFC on Filecoin Pay for 7 days, only for payee f01234`; the service enforces the cumulative budget itself rather than trusting the agent. |

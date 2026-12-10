@@ -8,7 +8,7 @@ format, which is the point — the format was already exact, the *readers* had t
 what "exact" means.
 
 The three readers are `vectors/check.js` (the reference, ethers), `interop/go` (go-ethereum
-secp256k1) and `interop/rust` (k256). All three pass all thirteen vectors at commit
+secp256k1) and `interop/rust` (k256). All three pass all fourteen vectors at commit
 `0092212e`.
 
 ## 1. The recovery byte: 27/28 versus 0/1
@@ -114,7 +114,7 @@ hashed — so they never had to implement canonical JSON. A verifier cannot: it 
 `{payload, sig}` and must hash the caveat and argument objects itself, sorting keys, writing
 integers without a leading zero or an exponent, and keeping arrays in order. Both ports
 implemented it (`interop/go/verify.go`, `interop/rust/src/verify.rs`), and both produce the
-same digests as ethers on all thirteen vectors — which is the check that the canonicalisation
+same digests as ethers on all fourteen vectors — which is the check that the canonicalisation
 rules in §4 are complete enough to implement from the document.
 
 **Known gap, stated rather than hidden.** Neither port implements Unicode NFC normalisation

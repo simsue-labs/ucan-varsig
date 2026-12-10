@@ -65,7 +65,7 @@ test('a receipt file verifies offline and names the invocation it answers', asyn
 
   const ok = runVerifier([receiptPath, '--invocation', invPath, ...NOW_ISO_ARGS]);
   assert.equal(ok.code, 0, ok.stderr || ok.stdout);
-  const expected = receipt.payload.status === 1 ? 'paid' : 'refused';
+  const expected = receipt.payload.status === 0 ? 'paid' : 'refused';
   assert.match(ok.stdout, new RegExp(`valid receipt: ${expected}`));
   assert.match(ok.stdout, new RegExp(receipt.payload.inv));
 });

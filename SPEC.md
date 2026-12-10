@@ -6,8 +6,8 @@ Rust, Go) can agree byte for byte.
 
 **Status.** Release candidate, frozen for interoperability: the type sets, the
 canonical-JSON rules, the identifiers, the proof binding and the validation
-order are normative and `vectors/vectors.json` holds thirteen vectors that pin
-them. Implementations that pass all thirteen: `vectors/check.js` (ethers, the
+order are normative and `vectors/vectors.json` holds fourteen vectors that pin
+them. Implementations that pass all fourteen: `vectors/check.js` (ethers, the
 reference), `interop/go` (go-ethereum) and `interop/rust` (k256), each in CI.
 What keeps this at rc1 rather than 1.0: the UCAN maintainers have not reviewed
 it yet, and §10 lists what is deliberately not specified. Changes from this
@@ -155,7 +155,7 @@ the parent did not delegate authority over that dimension.
 The receipt is signed by the service and addressed to the invocation issuer:
 
 - `inv`: digest of the invocation envelope (the exact one answered).
-- `status`: 0 accepted, 1 refused.
+- `status`: 0 honoured, 1 refused (and nothing else is a settled outcome).
 - `result`: keccak256(canonical JSON of the outcome object), which includes the
   amounts, the payee and the running total before and after.
 - `exp`: when the receipt stops being offered as evidence.

@@ -11,8 +11,8 @@
 //
 //   1. is the signature the one `iss` claims? (EIP-712 over the Receipt struct)
 //   2. does it name the invocation we think it answers? (passed with --invocation)
-//   3. does it look like a final outcome? (status is 0 or 1, exp is in the future unless
-//      the caller says otherwise — a receipt with no expiry is a receipt nobody can audit)
+//   3. does it look like a final outcome? (status 0 honoured or 1 refused, and exp in the
+//      future unless the caller says otherwise — a receipt with no expiry cannot be audited)
 //
 // It deliberately does not re-check the delegation chain: a receipt is evidence of what a
 // service decided, and the chain is the service's input, not part of the record.
@@ -20,7 +20,8 @@
 import { readFileSync } from 'node:fs';
 import { digest, verifyReceipt } from '../src/ucan.js';
 
-const STATUS = { 0: 'refused', 1: 'paid' };
+// 0 = the invocation was honoured, 1 = it was refused (SPEC §9).
+const STATUS = { 0: 'paid', 1: 'refused' };
 
 function fail(message) {
   console.error(`invalid: ${message}`);

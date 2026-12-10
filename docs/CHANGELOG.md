@@ -37,11 +37,11 @@ every signer with no shared code with the reference or with each other. Both run
 **Verification**
 
 - `npm test` — 27 tests;
-- `node vectors/check.js` — 13/13 vectors;
+- `node vectors/check.js` — 14/14 vectors;
 - `node vectors/check-webauthn.js` — 4/4 WebAuthn vectors;
 - `node scripts/mutation_check.mjs` — 8/8 mutants caught;
-- `cd interop/go && go run . ../../vectors/vectors.json` — 13/13;
-- `cd interop/rust && cargo run --release -- ../../vectors/vectors.json` — 13/13.
+- `cd interop/go && go run . ../../vectors/vectors.json` — 14/14;
+- `cd interop/rust && cargo run --release -- ../../vectors/vectors.json` — 14/14.
 
 ## 0.1 — 2026-12-07
 

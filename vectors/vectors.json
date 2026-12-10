@@ -1370,6 +1370,68 @@
         "receipt": "accepted",
         "now": 1800000000
       }
+    },
+    {
+      "name": "receipt:refused",
+      "kind": "Receipt",
+      "domain": {
+        "name": "UCAN/varsig",
+        "version": "1",
+        "chainId": 1,
+        "salt": "0x9a4c8ba5fe0a293505f1c35b352daa918a9877c337fea02e03ff19b2ef2c1811"
+      },
+      "types": {
+        "Receipt": [
+          {
+            "name": "iss",
+            "type": "string"
+          },
+          {
+            "name": "aud",
+            "type": "string"
+          },
+          {
+            "name": "inv",
+            "type": "bytes32"
+          },
+          {
+            "name": "status",
+            "type": "uint8"
+          },
+          {
+            "name": "result",
+            "type": "bytes32"
+          },
+          {
+            "name": "exp",
+            "type": "uint64"
+          }
+        ]
+      },
+      "message": {
+        "iss": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "aud": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "inv": "0x46af3c50e6719d1203b7bfe5d8d9c79ad67b04fd8ecd699c0a8acc6b1834f90b",
+        "status": "1",
+        "result": "0x61fbd9c7c97dcca876bfa24ec09e77fdaefd00f94ec1f8db9383806f0011ebfd",
+        "exp": "1800003600"
+      },
+      "messagePlain": {
+        "iss": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "aud": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "inv": "0x46af3c50e6719d1203b7bfe5d8d9c79ad67b04fd8ecd699c0a8acc6b1834f90b",
+        "status": 1,
+        "result": "0x61fbd9c7c97dcca876bfa24ec09e77fdaefd00f94ec1f8db9383806f0011ebfd",
+        "exp": 1800003600
+      },
+      "canonical": {},
+      "signer": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "signature": "0xf4027677be50c8c7a716f90810a78229ef32f6c1aebeb3c668d6c0d27258014539cb5ac7b50f29d01bf0a016c6483dacd05d87e298257b98d1dddcd5a031692a1b",
+      "digest": "0x0823d7725ef4980a012b308c55917cdc15f9bc863221638337b25831b8c26118",
+      "expect": {
+        "receipt": "accepted",
+        "now": 1800000000
+      }
     }
   ]
 }

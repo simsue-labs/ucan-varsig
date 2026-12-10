@@ -2,7 +2,7 @@
 
 **One line:** UCAN delegations, invocations and receipts as EIP-712 typed data, so a wallet can show what an AI agent is being allowed to spend — with thirteen interop vectors that JavaScript, Go and Rust all pass.
 
-**60-second start** (Node 22): `npm install && npm test` → `31 tests`; then `node vectors/check.js` → `all 13 vectors ok`.
+**60-second start** (Node 22): `npm install && npm test` → `31 tests`; then `node vectors/check.js` → `all 14 vectors ok`.
 
 **Read next:** [SPEC.md](SPEC.md) (1.0-rc1) · [docs/GUIDE.md](docs/GUIDE.md) (wallet → verification → budget → receipt, with the commands) · [docs/DIVERGENCES.md](docs/DIVERGENCES.md) (what three implementations disagreed about, and how it was settled).
 
@@ -45,7 +45,7 @@ The vectors are only a specification if another language can consume them. `inte
 and `interop/rust/` share no code with the JavaScript reference or with each other: each
 rebuilds the EIP-712 type strings from the file, recomputes every digest from the typed
 data, and recovers the signer — go-ethereum's secp256k1 in Go, k256 in Rust. Both pass all
-thirteen vectors, so the 32 bytes a wallet signs and the address that comes back are
+fourteen vectors, so the 32 bytes a wallet signs and the address that comes back are
 properties of the format rather than of one library. Each also checks the passkey path
 (`vectors/webauthn.json`): P-256 assertions verified with Go's standard library and with
 p256, rejecting for the same stated reasons as the reference.
@@ -125,7 +125,7 @@ new capability does not need a new verifier:
 
 ## Test vectors
 
-`vectors/vectors.json` holds thirteen vectors (the twelve milestone 1 asks for, plus the receipt). Each carries `domain`, `types`,
+`vectors/vectors.json` holds fourteen vectors (well past the twelve milestone 1 asks for, including both a settled and a refused receipt). Each carries `domain`, `types`,
 `message` (the EIP-712 struct), `digest`, `signature`, the signer and the
 expected outcome, so a Rust or Go implementation can check itself without
 running this code.

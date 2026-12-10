@@ -187,6 +187,19 @@ push('invocation:outlives-delegation', invOutliving, { invocation: 'rejected', r
 const result = await service.invoke({ chain: [goodDelegation], invocation: goodInvocation });
 push('receipt:valid', result.receipt, { receipt: 'accepted', now: NOW });
 
+// 6b. A refusal is also a receipt: status 0, the same fields, nothing paid. A receipt format
+//     that can only record successes cannot be used to audit a service that refused you.
+const overBudget = await signInvocation(agent, {
+  aud: service.serviceDid,
+  exp: NOW + 600,
+  nnc: 'vec-invocation-over-budget',
+  cap: { with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 5, currency: 'USDFC', payeeAllow: ['f01234'] } },
+  args: { amount: 4, currency: 'USDFC', payee: 'f01234' },
+  prf: [digest(goodDelegation)],
+});
+const refused = await service.invoke({ chain: [goodDelegation], invocation: overBudget });
+push('receipt:refused', refused.receipt, { receipt: 'accepted', now: NOW });
+
 const out = {
   $comment:
     'UCAN/varsig EIP-712 interop vectors. Sign ' + 'domain + types + message with EIP-712 (eth_signTypedData_v4); ' +

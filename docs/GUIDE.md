@@ -156,7 +156,7 @@ nobody can audit is not a record.
 Every rule above is pinned by a vector, and three implementations agree on them:
 
 ```bash
-node vectors/check.js                                              # 13/13 in JS
+node vectors/check.js                                              # 14/14 in JS
 node vectors/check-webauthn.js                                     # 4/4 passkey vectors
 (cd interop/go && go run . ../../vectors/vectors.json)             # same digests, in Go
 (cd interop/go && go run . ../../vectors/vectors.json --auth)      # same decisions and reasons

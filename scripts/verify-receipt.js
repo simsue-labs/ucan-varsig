@@ -71,9 +71,10 @@ if (args.includes('--self-test')) {
   console.log('the tamper self-test runs in the suite: npm test -- receipt-file');
   process.exit(0);
 }
-if (!args.length) {
-  console.error('usage: node scripts/verify-receipt.js <receipt.json> [--invocation <invocation.json>] [--now <unix>]');
-  process.exit(2);
+if (!args.length || args[0].startsWith('-')) {
+  console.log('usage: node scripts/verify-receipt.js <receipt.json> [--invocation <invocation.json>] [--now <unix>]');
+  console.log('       node scripts/verify-receipt.js --self-test   (points at the test that does it)');
+  process.exit(args.length ? 0 : 2);
 }
 
 const receiptPath = args[0];

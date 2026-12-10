@@ -33,6 +33,8 @@ npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector
 (cd interop/go && go run . ../../vectors/vectors.json ../../vectors/webauthn.json)      # in Go
 (cd interop/rust && cargo run --release -- ../../vectors/vectors.json ../../vectors/webauthn.json)  # in Rust
+(cd interop/go && go run . ../../vectors/vectors.json --auth)     # same accept/reject decisions, in Go
+(cd interop/rust && cargo run --release -- ../../vectors/vectors.json --auth)   # …and in Rust
 node scripts/verify-receipt.js <receipt.json>             # offline receipt verification
 PORT=8787 npm run serve   # the reference service over HTTP
 ```

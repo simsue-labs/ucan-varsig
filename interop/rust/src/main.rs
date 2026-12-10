@@ -19,6 +19,7 @@ use serde_json::Value;
 use sha3::{Digest, Keccak256};
 use std::collections::BTreeSet;
 
+mod verify;
 mod webauthn;
 
 fn keccak(bytes: &[u8]) -> [u8; 32] {
@@ -126,7 +127,7 @@ fn encode_value(types: &Value, ty: &str, value: &Value) -> Result<Vec<u8>, Strin
     }
 }
 
-fn hash_struct(types: &Value, primary: &str, values: &Value) -> Result<Vec<u8>, String> {
+pub(crate) fn hash_struct(types: &Value, primary: &str, values: &Value) -> Result<Vec<u8>, String> {
     let mut buf = keccak(encode_type(types, primary).as_bytes()).to_vec();
     let fields = types
         .get(primary)
@@ -141,7 +142,7 @@ fn hash_struct(types: &Value, primary: &str, values: &Value) -> Result<Vec<u8>, 
     Ok(keccak(&buf).to_vec())
 }
 
-fn domain_separator(domain: &Value) -> Result<Vec<u8>, String> {
+pub(crate) fn domain_separator(domain: &Value) -> Result<Vec<u8>, String> {
     let mut fields = Vec::new();
     for key in ["name", "version", "chainId", "verifyingContract", "salt"] {
         if domain.get(key).is_none() {
@@ -177,6 +178,12 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     // A second argument runs the WebAuthn vectors instead: a passkey signs the same digest
     // through a different signature scheme, and both must agree with the reference.
+    if args.get(2).map(|s| s.as_str()) == Some("--auth") {
+        let raw = std::fs::read_to_string(args.get(1).map(|s| s.as_str()).unwrap_or("vectors/vectors.json"))
+            .expect("cannot read the vector file");
+        let data: Value = serde_json::from_str(&raw).expect("vectors.json is not JSON");
+        std::process::exit(verify::run(&data));
+    }
     if let Some(wa) = args.get(2) {
         std::process::exit(webauthn::run(wa));
     }

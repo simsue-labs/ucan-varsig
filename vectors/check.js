@@ -40,7 +40,12 @@ for (const v of data.vectors) {
     return { payload: x.messagePlain, sig: x.signature };
   });
   try {
-    if (v.kind === 'Delegation') validateChain([{ payload: v.messagePlain, sig: v.signature }], { now: v.expect.now });
+    if (v.kind === 'Delegation') {
+      // A delegation that is only meaningful next to its parent (an escalated child)
+      // names the chain it must be checked in; the rest are checked alone.
+      const asChain = v.chainNames ? chain : [{ payload: v.messagePlain, sig: v.signature }];
+      validateChain(asChain, { now: v.expect.now });
+    }
     if (v.kind === 'Invocation') validateInvocation({ payload: v.messagePlain, sig: v.signature }, chain, { audience: service.serviceDid, now: v.expect.now });
   } catch (err) {
     const want = v.expect.invocation === 'rejected' || v.expect.chain === 'rejected';

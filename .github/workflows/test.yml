@@ -29,6 +29,8 @@ jobs:
           cache-dependency-path: interop/go/go.sum
       - name: a Go consumer reaches the same digests and signers
         run: cd interop/go && go run . ../../vectors/vectors.json ../../vectors/webauthn.json
+      - name: and reaches the same accept/reject decisions, with the same reasons
+        run: cd interop/go && go run . ../../vectors/vectors.json --auth
   rust-interop:
     runs-on: ubuntu-latest
     steps:
@@ -39,3 +41,5 @@ jobs:
           workspaces: interop/rust
       - name: a Rust consumer reaches the same digests and signers
         run: cd interop/rust && cargo run --release -- ../../vectors/vectors.json ../../vectors/webauthn.json
+      - name: and reaches the same accept/reject decisions, with the same reasons
+        run: cd interop/rust && cargo run --release -- ../../vectors/vectors.json --auth

@@ -107,6 +107,21 @@ reason is still wrong, and the vector file states which reason is expected.
 
 WebAuthn vectors: 4/4 in JavaScript, Go and Rust.
 
+## 8. The verifier has to canonicalise, not just recompute
+
+**What happened.** The digest consumers take `message` — the struct, with caveats already
+hashed — so they never had to implement canonical JSON. A verifier cannot: it is handed
+`{payload, sig}` and must hash the caveat and argument objects itself, sorting keys, writing
+integers without a leading zero or an exponent, and keeping arrays in order. Both ports
+implemented it (`interop/go/verify.go`, `interop/rust/src/verify.rs`), and both produce the
+same digests as ethers on all thirteen vectors — which is the check that the canonicalisation
+rules in §4 are complete enough to implement from the document.
+
+**Known gap, stated rather than hidden.** Neither port implements Unicode NFC normalisation
+of strings before hashing (§4 rule 3). The vectors contain no decomposed strings, so this is
+untested there; a future vector with `café` written two ways would catch it. Until then the
+gap is a documented divergence, not a silent one.
+
 ## What this list says about the format
 
 None of the six required a change to the bytes a wallet signs. Every one of them is a

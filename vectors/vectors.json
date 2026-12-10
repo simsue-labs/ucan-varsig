@@ -8,6 +8,7 @@
     "salt": "0x9a4c8ba5fe0a293505f1c35b352daa918a9877c337fea02e03ff19b2ef2c1811"
   },
   "now": 1800000000,
+  "audience": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
   "vectors": [
     {
       "name": "delegation:valid",
@@ -343,7 +344,11 @@
         "chain": "rejected",
         "reason": "escalated capability",
         "now": 1800000000
-      }
+      },
+      "chainNames": [
+        "delegation:valid",
+        "delegation:escalated"
+      ]
     },
     {
       "name": "delegation:expiry-boundary",

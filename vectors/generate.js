@@ -74,7 +74,7 @@ const escalated = await signDelegation(agent, {
   att: [{ with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 500 } }],
   prf: [digest(goodDelegation)],
 });
-push('delegation:escalated', escalated, { chain: 'rejected', reason: 'escalated capability', now: NOW });
+push('delegation:escalated', escalated, { chain: 'rejected', reason: 'escalated capability', now: NOW }, { chainNames: ['delegation:valid', 'delegation:escalated'] });
 
 // 3b. A delegation whose exp equals the verification time (expiry is inclusive:
 //     a delegation must be rejected at exp, not only after it).
@@ -194,6 +194,9 @@ const out = {
   generatedBy: 'ucan-eip712-varsig 0.1.0',
   domain: domain(1),
   now: NOW,
+  // The audience an invocation must name to be accepted, so a verifier in another language
+  // can reproduce the "different service" decision without knowing this repository's keys.
+  audience: service.serviceDid,
   vectors,
 };
 mkdirSync(join(here, '..', 'vectors'), { recursive: true });

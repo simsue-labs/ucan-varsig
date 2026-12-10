@@ -41,13 +41,15 @@ type vector struct {
 	Signature string                     `json:"signature"`
 	Digest    string                     `json:"digest"`
 	Signer    string                     `json:"signer"`
-	Expect    map[string]any             `json:"expect"`
-	Plain     map[string]any             `json:"messagePlain"`
+	Expect     map[string]any             `json:"expect"`
+	Plain      map[string]any             `json:"messagePlain"`
+	ChainNames []string                   `json:"chainNames"`
 }
 
 type file struct {
-	Now     int64    `json:"now"`
-	Vectors []vector `json:"vectors"`
+	Now      int64    `json:"now"`
+	Audience string   `json:"audience"`
+	Vectors  []vector `json:"vectors"`
 }
 
 // encodeType is the EIP-712 type string: the struct, then every referenced struct in
@@ -217,7 +219,8 @@ func main() {
 	}
 	// A second argument runs the WebAuthn vectors instead: a passkey signs the same digest
 	// through a different signature scheme, and both must agree with the reference.
-	if len(os.Args) > 2 {
+	authMode := len(os.Args) > 2 && os.Args[2] == "--auth"
+	if len(os.Args) > 2 && !authMode {
 		os.Exit(checkWebauthn(os.Args[2]))
 	}
 	raw, err := os.ReadFile(path)
@@ -229,6 +232,10 @@ func main() {
 	if err := json.Unmarshal(raw, &data); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
+	}
+
+	if authMode {
+		os.Exit(checkDecisions(data, path))
 	}
 
 	failed := 0

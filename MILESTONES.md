@@ -22,7 +22,7 @@ commands are in the second column of each table.
 | criterion | status | evidence / command |
 | --- | --- | --- |
 | `vectors.json` passes in JS, Rust and Go inside CI | **met for digests and signers** | JS `test` job, `go-interop` and `rust-interop` jobs all pass 13/13 EIP-712 vectors and 4/4 WebAuthn vectors. Each consumer recomputes the digest and recovers the signer with no shared code. |
-| … returning identical **accept/reject decisions** | **not met yet** | The Go and Rust programs verify the portable half (digest, signer, passkey assertion and its rejection reasons) and print the decision each vector requires; they do not yet implement the full verifier (expiry, escalation, audience, replay). That is the remaining half of this milestone, and the vectors already pin the decisions it must reproduce. |
+| … returning identical **accept/reject decisions** | **met** | `--auth` in both consumers rebuilds the struct from the payload, verifies the signature against it, and applies the rules: expiry and its boundary, future `nbf`, escalation, attenuation on a two-link chain, the invocation's window, audience, proof linkage and caveat narrowing. All 12 decisions match, with the reference's reason strings (`go run . vectors/vectors.json --auth`, `cargo run --release -- … --auth`). |
 | the reference flow runs from a clean checkout with one command | **met** | `npm run demo` — three payments against a 5 USDFC delegation (2, 2.5, 1) yielding two approvals and one refusal, plus three attack cases rejected with reasons. Offline, fixed keys. |
 | the Filecoin Pay shape (USDFC budget, payee allowlist, expiry) | **met** | The demo delegation is exactly `spend up to 5 USDFC on Filecoin Pay for 7 days, only for payee f01234`; the service enforces the cumulative budget itself rather than trusting the agent. |
 | receipts persist and verify offline; a tampered receipt is rejected | **met** | `scripts/verify-receipt.js` verifies a receipt file with no service running: signature against `iss`, optional pinning to the invocation (`--invocation`), and a refusal for a settled-nothing or expired receipt. `test/receipt-file.test.js` proves a tampered receipt is refused and that a receipt for another invocation fails the pin. |
@@ -42,7 +42,6 @@ commands are in the second column of each table.
 The next three things, in order, are the ones the table marks as missing and that do not
 depend on anyone outside this repository:
 
-1. the authorisation half of the Go and Rust consumers, so their accept/reject decisions
-   are compared rather than printed (the last unmet M2 criterion);
-2. the developer walkthrough page, which is also the script for the M3 video;
-3. the UCAN Receipt proposal with these vectors attached, opened upstream.
+1. the developer walkthrough page, which is also the script for the M3 video;
+2. the UCAN Receipt proposal with these vectors attached, opened upstream;
+3. the demo video under five minutes (M3), after the walkthrough exists.

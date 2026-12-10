@@ -8,11 +8,25 @@ import { validateInvocation, validateChain } from '../src/verify.js';
 // only way an agent can spend is by presenting a delegation chain from the
 // wallet owner. The service is deliberately small; what matters for the RFP is
 // that every decision it makes can be audited from the receipts it signs.
-export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1:8787', clock = () => Math.floor(Date.now() / 1000) } = {}) {
+export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1:8787', clock = () => Math.floor(Date.now() / 1000), replayTtl = 3600 } = {}) {
   const serviceWallet = privateKey ? new Wallet(privateKey) : Wallet.createRandom();
   const serviceDid = didPkh(serviceWallet.address, chainId);
   const ledger = new Map(); // delegation digest -> { spent, receipts: [] }
   const receipts = [];
+  // Idempotency: an invocation is one authorisation, however many times the
+  // agent retries it. Keyed by the signed digest, so the same bytes always name
+  // the same charge, and by nonce, so two different payloads cannot share one.
+  const seen = new Map();   // invocation digest -> { out, at, nonce }
+  const nonces = new Map(); // invocation nonce -> invocation digest
+
+  function prune(now) {
+    for (const [key, row] of seen) {
+      if (now - row.at > replayTtl) {
+        seen.delete(key);
+        if (nonces.get(row.nonce) === key) nonces.delete(row.nonce);
+      }
+    }
+  }
 
   function entry(key) {
     if (!ledger.has(key)) ledger.set(key, { spent: 0, receipts: [] });
@@ -22,6 +36,18 @@ export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1
   async function invoke({ chain, invocation: envelope }) {
     const now = clock();
     const { leaf, invocation: inv } = validateInvocation(envelope, chain, { audience: serviceDid, now, chainId });
+    const invDigest = digest(envelope);
+    prune(now);
+    const prior = seen.get(invDigest);
+    if (prior) {
+      // Same authorisation, sent again: the same receipt comes back and the
+      // ledger does not move. A retry is not a second payment.
+      return { ...prior.out, replayed: true };
+    }
+    const bound = nonces.get(String(inv.nnc));
+    if (bound !== undefined && bound !== invDigest) {
+      throw new Error('invocation nonce reused with a different payload');
+    }
     const args = inv.cap.args ?? inv.args ?? {};
     const capCaveats = leaf.payload.att.find((c) => c.can === inv.cap.can)?.nb ?? {};
     const key = digest(chain[chain.length - 1]);
@@ -71,7 +97,10 @@ export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1
     const record = { receipt, result, at: now };
     state.receipts.push(record);
     receipts.push(record);
-    return { ok: status === 0, receipt, result };
+    const out = { ok: status === 0, receipt, result };
+    seen.set(invDigest, { out, at: now, nonce: String(inv.nnc) });
+    nonces.set(String(inv.nnc), invDigest);
+    return out;
   }
 
   const server = http.createServer(async (req, res) => {
@@ -82,7 +111,7 @@ export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1
     };
     try {
       if (req.method === 'GET' && req.url === '/health') {
-        return send(200, { ok: true, service: serviceDid, receipts: receipts.length });
+        return send(200, { ok: true, service: serviceDid, receipts: receipts.length, authorisations: seen.size });
       }
       if (req.method === 'GET' && req.url === '/wallets') {
         return send(200, { service: serviceDid, address: serviceWallet.address });
@@ -107,7 +136,7 @@ export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1
     }
   });
 
-  return { server, serviceDid, serviceWallet, receipts, ledger, invoke, url, verifyReceipt };
+  return { server, serviceDid, serviceWallet, receipts, ledger, seen, invoke, url, verifyReceipt };
 }
 
 export async function withChain(chain) {

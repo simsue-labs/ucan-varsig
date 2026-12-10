@@ -113,7 +113,9 @@ export function validateInvocation(invocation, chain, { audience, now = Math.flo
   if (!inv.prf.includes(digest(chain[chain.length - 1]))) {
     throw new Error('invocation does not name the leaf delegation as proof');
   }
-  if (!leaf.payload.att.some((cap) => capabilityCovers(cap, inv.cap) && matchResource(inv.cap.with, inv.cap.with))) {
+  // capabilityCovers already matches resource, action and caveats; there is no
+  // second, weaker resource check to add here.
+  if (!leaf.payload.att.some((cap) => capabilityCovers(cap, inv.cap))) {
     throw new Error(`invocation uses a capability the delegation did not grant: ${inv.cap.can} on ${inv.cap.with}`);
   }
   // The invocation's own caveats must also stay inside the granted ones.

@@ -15,3 +15,5 @@ jobs:
       - run: node vectors/generate.js && node vectors/check.js
       - run: node vectors/check-webauthn.js
       - run: git diff --exit-code vectors/webauthn.json
+      - name: every mutant must be caught
+        run: node scripts/mutation_check.mjs

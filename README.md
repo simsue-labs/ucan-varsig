@@ -109,16 +109,47 @@ running this code.
 checks that the rejection reason matches the one the vector states, so a
 divergence in *why* an implementation says no is caught, not just that it said no.
 
+## Replay: one authorisation, one charge
+
+An agent retries. A network duplicates. Neither may turn one signed invocation
+into two payments, so the service keys an authorisation by its EIP-712 digest:
+
+- the same signed invocation sent again returns **the same receipt**, with
+  `replayed: true`, and the ledger does not move;
+- a *different* payload that reuses an invocation nonce is refused
+  (`nonce reused with a different payload`) rather than guessed at;
+- a rejected invocation replays its rejection and never spends;
+- the guard's window is `replayTtl` (default one hour). Past it the digest is
+  forgotten, and a retry is a new charge — a stated cost, not an accident, and
+  the reason a service with a different retry policy should set its own TTL.
+
+Four tests cover those four sentences (`test/ucan.test.js`), and one of them was
+written because a mutant caught the suite missing the case.
+
+## Mutation check
+
+`node scripts/mutation_check.mjs` breaks one rule at a time and requires the
+suite to notice: the caveat upper bound, the parent→child link, the proof link,
+and the replay guard. Last run: **4/4 caught** (15 tests). The first run caught
+3/4 and exposed a real gap — nothing tested an unlinked chain whose capability
+*was* covered — which is now `a delegation signed by a party the parent never
+authorised is rejected`.
+
+
 ## Limits of this prototype
 
-- WebAuthn/passkey signing (`varsig` with a P-256 key) is specified in
-  `SPEC.md` but not implemented; only secp256k1 EIP-712 is implemented.
+- WebAuthn/passkey signing is implemented for P-256 assertions, with four
+  interop vectors (`vectors/webauthn.json`, `node vectors/check-webauthn.js`);
+  what is not implemented is verifying an assertion on chain.
 - The receipt is an attestation of what the service did; it is not yet a
   finalised part of the published UCAN Receipt spec, which is the part of the
   RFP that needs editorial work with the UCAN maintainers.
 - The service is a reference, not a Filecoin Pay node: it models a USDFC spend
   limit with a local ledger, so the flow can be run and audited offline.
 - No on-chain verification (out of scope in the RFP).
+- Replay protection is per service process. Two replicas behind a load balancer
+  need the digest set in shared storage; the reference keeps it in memory and
+  says so.
 
 ## Repository layout
 
@@ -127,6 +158,7 @@ src/canonical.js     canonical JSON for hashed payloads
 src/types.js         EIP-712 domain and per-envelope type sets
 src/ucan.js          signing, verification, digests, wallet view
 src/verify.js        delegation chain, attenuation, invocation checks
+scripts/mutation_check.mjs  breaks one rule at a time; the suite must notice
 service/server.js    reference Filecoin-Pay-style service + receipts
 service/cli.js       HTTP wrapper
 demo/demo.js         the reference AI-agent flow

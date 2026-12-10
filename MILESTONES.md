@@ -33,7 +33,7 @@ commands are in the second column of each table.
 | criterion | status | evidence |
 | --- | --- | --- |
 | a pull request or issue in the UCAN Receipt repository carrying the proposed fields and vectors | **not started** | `SPEC.md` §9 drafts the fields (`iss, aud, inv, status, result, exp`); the proposal itself, with vectors, needs to be opened upstream. |
-| a docs page a developer can follow end to end against the reference service | **partial** | `README.md` documents the flow and `SPEC.md` §7 the wallet rendering; a step-by-step "ask a wallet for a delegation → verify off-chain → enforce a budget → verify a receipt" page is not written. |
+| a docs page a developer can follow end to end against the reference service | **met** | `docs/GUIDE.md`: four steps (wallet signature, off-chain chain verification, budget enforcement with the reserve-first rule, receipt verification), each with the command or code that produces it, and the edge cases stated. It doubles as the M3 video script. |
 | a demo video under five minutes | **not started** | — |
 | maintainer feedback recorded together with the changes made in response | **not started** | Depends on the two items above. |
 
@@ -42,6 +42,6 @@ commands are in the second column of each table.
 The next three things, in order, are the ones the table marks as missing and that do not
 depend on anyone outside this repository:
 
-1. the developer walkthrough page, which is also the script for the M3 video;
-2. the UCAN Receipt proposal with these vectors attached, opened upstream;
-3. the demo video under five minutes (M3), after the walkthrough exists.
+1. the UCAN Receipt proposal with these vectors attached, opened upstream;
+2. the demo video under five minutes, following `docs/GUIDE.md`;
+3. maintainer feedback and the changes made in response, after the proposal is open.

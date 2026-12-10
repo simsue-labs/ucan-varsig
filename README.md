@@ -4,7 +4,7 @@
 
 **60-second start** (Node 22): `npm install && npm test` → `31 tests`; then `node vectors/check.js` → `all 13 vectors ok`.
 
-**Read next:** [SPEC.md](SPEC.md) (1.0-rc1) · [vectors/vectors.json](vectors/vectors.json) · [docs/DIVERGENCES.md](docs/DIVERGENCES.md) (what three implementations disagreed about, and how it was settled).
+**Read next:** [SPEC.md](SPEC.md) (1.0-rc1) · [docs/GUIDE.md](docs/GUIDE.md) (wallet → verification → budget → receipt, with the commands) · [docs/DIVERGENCES.md](docs/DIVERGENCES.md) (what three implementations disagreed about, and how it was settled).
 
 Status: working prototype, phase 0. Written against Filecoin Public Goods Funding RFP 3 ("Bridging UCAN to Mainstream Web3, On-Chain Execution and AI Agents"). MIT.
 

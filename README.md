@@ -1,5 +1,11 @@
 # varsig: EIP-712 typed data for UCAN delegations, invocations and receipts
 
+**One line:** UCAN delegations, invocations and receipts as EIP-712 typed data, so a wallet can show what an AI agent is being allowed to spend — with thirteen interop vectors that JavaScript, Go and Rust all pass.
+
+**60-second start** (Node 22): `npm install && npm test` → `27 tests`; then `node vectors/check.js` → `all 13 vectors ok`.
+
+**Read next:** [SPEC.md](SPEC.md) (1.0-rc1) · [vectors/vectors.json](vectors/vectors.json) · [docs/DIVERGENCES.md](docs/DIVERGENCES.md) (what three implementations disagreed about, and how it was settled).
+
 Status: working prototype, phase 0. Written against Filecoin Public Goods Funding RFP 3 ("Bridging UCAN to Mainstream Web3, On-Chain Execution and AI Agents"). MIT.
 
 A wallet owner should be able to give an AI agent a narrow, revocable permission

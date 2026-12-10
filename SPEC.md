@@ -155,3 +155,18 @@ service's signature over both.
   `bytes32 fctHash` field in the same way `nb` is handled.
 - The receipt fields above are the proposal; the published Receipt spec is the
   RFP's editorial work.
+
+## WebAuthn signer
+
+The codec treats a passkey as a second signer for the same envelope. The signed
+value is the EIP-712 digest; the WebAuthn assertion carries it as the
+`challenge` in `clientDataJSON`, and the assertion's signature covers
+`authenticatorData || SHA-256(clientDataJSON)` with ECDSA P-256.
+
+Verification order: parse clientDataJSON → require `type == "webauthn.get"` →
+require a 32-byte challenge → verify the P-256 signature over the assertion
+bytes → require the challenge equals the recomputed digest. A failure at any
+step is a refusal with a reason, not a silent false.
+
+Not covered: attestation (the codec verifies assertions, not registration), and
+origin policy (the caller supplies the origin it expects).

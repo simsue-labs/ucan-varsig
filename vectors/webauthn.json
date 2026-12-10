@@ -1,0 +1,47 @@
+{
+  "description": "WebAuthn (P-256) assertions bound to a UCAN digest. Signature input is authenticatorData || SHA-256(clientDataJSON), signed with ECDSA P-256 / SHA-256, DER-encoded. The challenge inside clientDataJSON must equal base64url(digest).",
+  "publicKeyJwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "OHp0Dy__57-Y_eZIvGJcXGXrpGv_al_BldYEDTu535A",
+    "y": "KwTXixE32qFoj8kG1Ts2z6uxjpVUcUtPSy-wH2wA5gw"
+  },
+  "vectors": [
+    {
+      "name": "webauthn:valid-assertion",
+      "expect": "ok",
+      "digest": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "https://app.example.com",
+      "authenticatorData": "q83vASNFZ4mrze8BI0VniavN7wEjRWeJq83vASNFZ4kFAAAABw",
+      "clientData": "{\"type\":\"webauthn.get\",\"challenge\":\"ERERERERERERERERERERERERERERERERERERERERERE\",\"origin\":\"https://app.example.com\",\"crossOrigin\":false}",
+      "signature": "MEUCIQC6eGk6XJtlv93aTrdA_dsF4W-5U2EBU1ba3HraxCG2MAIgA0Yyp3hP7jxkouIfnhyVdRLkPgRO1_I_e-cLgJQeaxA"
+    },
+    {
+      "name": "webauthn:challenge-is-another-delegation",
+      "expect": "challenge does not match this delegation",
+      "digest": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "https://app.example.com",
+      "authenticatorData": "q83vASNFZ4mrze8BI0VniavN7wEjRWeJq83vASNFZ4kFAAAABw",
+      "clientData": "{\"type\":\"webauthn.get\",\"challenge\":\"IiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI\",\"origin\":\"https://app.example.com\",\"crossOrigin\":false}",
+      "signature": "MEQCID3FsEn4LCyyURDsDBvbfyUILNFIDLzBrM9pN3snZi60AiAipV1rDH1NmNLPsxP-X4xII88-mahad_JdSjCq84cH1A"
+    },
+    {
+      "name": "webauthn:wrong-ceremony",
+      "expect": "unexpected ceremony webauthn.create",
+      "digest": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "https://app.example.com",
+      "authenticatorData": "q83vASNFZ4mrze8BI0VniavN7wEjRWeJq83vASNFZ4kFAAAABw",
+      "clientData": "{\"type\":\"webauthn.create\",\"challenge\":\"ERERERERERERERERERERERERERERERERERERERERERE\",\"origin\":\"https://app.example.com\"}",
+      "signature": "MEQCIC9GGfBMk16jhuY9wYpvGGO1qV6mtxzXPGZlr1-xSsXEAiB6rNRamefzwKflaYzkALxSPCBU1H-6nApwvXRqMx1QNQ"
+    },
+    {
+      "name": "webauthn:tampered-authenticator-data",
+      "expect": "signature does not verify",
+      "digest": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "https://app.example.com",
+      "authenticatorData": "q83vASNFZ4mrze8BI0VniavN7wEjRWeJq83vASNFZ4kFAAAABw",
+      "clientData": "{\"type\":\"webauthn.get\",\"challenge\":\"ERERERERERERERERERERERERERERERERERERERERERE\",\"origin\":\"https://app.example.com\",\"crossOrigin\":false}",
+      "signature": "MEUCIAtrlXgLNQ925wR-iQIC6tZERnH5JtiICJRDiVGi1ToeAiEAt3b8jH4WH8F3cFq25DCeGoFiDF5RBj4i8liAAAAAAAA"
+    }
+  ]
+}

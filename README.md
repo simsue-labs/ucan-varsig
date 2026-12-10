@@ -134,3 +134,29 @@ vectors/             interop vectors and their independent check
 test/                node:test suite
 SPEC.md              the codec: what is hashed, what a wallet shows, edge cases
 ```
+
+## WebAuthn (passkey) signatures
+
+A UCAN can be signed by a passkey instead of an EVM wallet. The binding is the
+part that matters: a WebAuthn assertion signs `authenticatorData || SHA-256(clientDataJSON)`,
+and the only thing that ties it to a particular UCAN is the `challenge` field
+inside `clientDataJSON`. The codec sets that challenge to the UCAN's EIP-712
+digest, so
+
+* the same envelope verifies to the same digest whether a wallet or a passkey
+  signed it;
+* a captured assertion cannot be replayed onto another delegation, because the
+  digest changes and the challenge no longer matches;
+* the ceremony must be `webauthn.get`, and the verifier checks the origin the
+  caller expects.
+
+```js
+import { clientDataJSON, signAssertion, checkAgainstDigest } from './src/webauthn.js';
+const clientData = clientDataJSON({ digest, origin: 'https://app.example.com' });
+const signature = signAssertion({ privateKeyJwk, authenticatorData, clientData });
+checkAgainstDigest({ publicKeyJwk, authenticatorData, clientData, signature, digest }); // { ok: true }
+```
+
+Interop vectors: `vectors/webauthn.json` (4 vectors: one valid, one replay onto
+another delegation, one wrong ceremony, one tampered signature).
+`node vectors/check-webauthn.js` reproduces 4/4.

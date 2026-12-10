@@ -11,7 +11,9 @@
     "test": "node --test test/*.test.js",
     "demo": "node demo/demo.js",
     "vectors": "node vectors/generate.js",
-    "serve": "node service/cli.js"
+    "serve": "node service/cli.js",
+    "vectors:webauthn": "node vectors/generate-webauthn.js",
+    "check:webauthn": "node vectors/check-webauthn.js"
   },
   "dependencies": {
     "ethers": "^6.13.0"

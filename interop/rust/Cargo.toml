@@ -1,0 +1,15 @@
+[package]
+name = "ucan-varsig-vectors"
+version = "0.1.0"
+edition = "2021"
+description = "A Rust consumer of the UCAN varsig interop vectors: the same digests and signers, no shared code with the JS reference."
+license = "MIT"
+
+[dependencies]
+k256 = { version = "0.13", default-features = false, features = ["ecdsa", "arithmetic"] }
+sha3 = "0.10"
+serde_json = "1"
+
+[[bin]]
+name = "vectors"
+path = "src/main.rs"

@@ -28,7 +28,8 @@ for (const v of data.vectors) {
   const digest = TypedDataEncoder.hash(v.domain, v.types, structFor(v));
   if (digest !== v.digest) problems.push(`digest ${digest} != ${v.digest}`);
   const signer = recoverAddress(digest, v.signature);
-  if (getAddress(signer) !== v.messagePlain.iss.split(':').pop()) problems.push(`signer ${signer} != ${v.messagePlain.iss}`);
+  const claimed = (v.signer ?? v.messagePlain.iss).split(':').pop();
+  if (getAddress(signer) !== claimed) problems.push(`signer ${signer} != ${v.signer ?? v.messagePlain.iss}`);
 
   const chain = [data.vectors.find((x) => x.name === 'delegation:valid')].map((x) => ({ payload: x.messagePlain, sig: x.signature }));
   try {
@@ -37,6 +38,13 @@ for (const v of data.vectors) {
   } catch (err) {
     const want = v.expect.invocation === 'rejected' || v.expect.chain === 'rejected';
     if (!want) problems.push('unexpected rejection: ' + err.message);
+    else if (v.expect.reason && !err.message.toLowerCase().includes(v.expect.reason.toLowerCase())) {
+      problems.push(`rejected for a different reason: ${err.message} (want "${v.expect.reason}")`);
+    }
+  }
+  if (v.expect.chain === 'accepted' || v.expect.invocation === 'accepted') {
+    // A vector expected to pass must not have been reported as a problem above;
+    // the try block is the only place acceptance is checked.
   }
   if (problems.length) {
     failed += 1;

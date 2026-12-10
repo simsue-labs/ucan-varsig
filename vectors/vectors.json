@@ -346,6 +346,208 @@
       }
     },
     {
+      "name": "delegation:expiry-boundary",
+      "kind": "Delegation",
+      "domain": {
+        "name": "UCAN/varsig",
+        "version": "1",
+        "chainId": 1,
+        "salt": "0x9a4c8ba5fe0a293505f1c35b352daa918a9877c337fea02e03ff19b2ef2c1811"
+      },
+      "types": {
+        "Capability": [
+          {
+            "name": "with",
+            "type": "string"
+          },
+          {
+            "name": "can",
+            "type": "string"
+          },
+          {
+            "name": "nb",
+            "type": "bytes32"
+          }
+        ],
+        "Delegation": [
+          {
+            "name": "iss",
+            "type": "string"
+          },
+          {
+            "name": "aud",
+            "type": "string"
+          },
+          {
+            "name": "exp",
+            "type": "uint64"
+          },
+          {
+            "name": "nbf",
+            "type": "uint64"
+          },
+          {
+            "name": "nnc",
+            "type": "string"
+          },
+          {
+            "name": "att",
+            "type": "Capability[]"
+          },
+          {
+            "name": "prf",
+            "type": "bytes32[]"
+          }
+        ]
+      },
+      "message": {
+        "iss": "did:pkh:eip155:1:0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "aud": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "exp": "1800000000",
+        "nbf": "1799999940",
+        "nnc": "vec-delegation-expiry-boundary",
+        "att": [
+          {
+            "with": "filecoinpay/storage",
+            "can": "filecoinpay/spend",
+            "nb": "0xd136ba540044a02a6dd0765581818b6bf0c8064cf6942c7025222dd0343236e6"
+          }
+        ],
+        "prf": []
+      },
+      "messagePlain": {
+        "aud": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "nbf": 1799999940,
+        "exp": 1800000000,
+        "nnc": "vec-delegation-expiry-boundary",
+        "att": [
+          {
+            "with": "filecoinpay/storage",
+            "can": "filecoinpay/spend",
+            "nb": {
+              "maxAmount": 1
+            }
+          }
+        ],
+        "prf": [],
+        "iss": "did:pkh:eip155:1:0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "canonical": {
+        "att": [
+          "{\"maxAmount\":1}"
+        ]
+      },
+      "signer": "did:pkh:eip155:1:0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "signature": "0xaf26958c90f9d9b2247e1508e88814a2f03fa8705941a2eb7c3c52e591ce5eae0fc0143ffac67c55f26d4b892a53ec9fab8d9bc8db8186f59ae6426db7d2db651c",
+      "digest": "0xe0329e0edd1789c0a63f8927ef7c0cd50be841d2faa76afaa92b762e8682939c",
+      "expect": {
+        "chain": "rejected",
+        "reason": "expired",
+        "now": 1800000000
+      }
+    },
+    {
+      "name": "delegation:not-yet-valid",
+      "kind": "Delegation",
+      "domain": {
+        "name": "UCAN/varsig",
+        "version": "1",
+        "chainId": 1,
+        "salt": "0x9a4c8ba5fe0a293505f1c35b352daa918a9877c337fea02e03ff19b2ef2c1811"
+      },
+      "types": {
+        "Capability": [
+          {
+            "name": "with",
+            "type": "string"
+          },
+          {
+            "name": "can",
+            "type": "string"
+          },
+          {
+            "name": "nb",
+            "type": "bytes32"
+          }
+        ],
+        "Delegation": [
+          {
+            "name": "iss",
+            "type": "string"
+          },
+          {
+            "name": "aud",
+            "type": "string"
+          },
+          {
+            "name": "exp",
+            "type": "uint64"
+          },
+          {
+            "name": "nbf",
+            "type": "uint64"
+          },
+          {
+            "name": "nnc",
+            "type": "string"
+          },
+          {
+            "name": "att",
+            "type": "Capability[]"
+          },
+          {
+            "name": "prf",
+            "type": "bytes32[]"
+          }
+        ]
+      },
+      "message": {
+        "iss": "did:pkh:eip155:1:0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "aud": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "exp": "1800086400",
+        "nbf": "1800003600",
+        "nnc": "vec-delegation-not-yet-valid",
+        "att": [
+          {
+            "with": "filecoinpay/storage",
+            "can": "filecoinpay/spend",
+            "nb": "0xd136ba540044a02a6dd0765581818b6bf0c8064cf6942c7025222dd0343236e6"
+          }
+        ],
+        "prf": []
+      },
+      "messagePlain": {
+        "aud": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "nbf": 1800003600,
+        "exp": 1800086400,
+        "nnc": "vec-delegation-not-yet-valid",
+        "att": [
+          {
+            "with": "filecoinpay/storage",
+            "can": "filecoinpay/spend",
+            "nb": {
+              "maxAmount": 1
+            }
+          }
+        ],
+        "prf": [],
+        "iss": "did:pkh:eip155:1:0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+      },
+      "canonical": {
+        "att": [
+          "{\"maxAmount\":1}"
+        ]
+      },
+      "signer": "did:pkh:eip155:1:0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "signature": "0x7a704abb127c45c31faf71c126b9e3562650264473596cbfb7922d85200401c85ccc249911427fb1bb2f59b2707e2e1f35aa2c2ffadb73994efc9740388bf1131b",
+      "digest": "0x73fc591ae3e6bfadd3e40039546cf8b147804da61dc6a53550688349e12f6230",
+      "expect": {
+        "chain": "rejected",
+        "reason": "not valid before",
+        "now": 1800000000
+      }
+    },
+    {
       "name": "invocation:valid",
       "kind": "Invocation",
       "domain": {
@@ -555,6 +757,223 @@
         "reason": "different service",
         "now": 1800000000
       }
+    },
+    {
+      "name": "invocation:expired",
+      "kind": "Invocation",
+      "domain": {
+        "name": "UCAN/varsig",
+        "version": "1",
+        "chainId": 1,
+        "salt": "0x9a4c8ba5fe0a293505f1c35b352daa918a9877c337fea02e03ff19b2ef2c1811"
+      },
+      "types": {
+        "Capability": [
+          {
+            "name": "with",
+            "type": "string"
+          },
+          {
+            "name": "can",
+            "type": "string"
+          },
+          {
+            "name": "nb",
+            "type": "bytes32"
+          }
+        ],
+        "Invocation": [
+          {
+            "name": "iss",
+            "type": "string"
+          },
+          {
+            "name": "aud",
+            "type": "string"
+          },
+          {
+            "name": "exp",
+            "type": "uint64"
+          },
+          {
+            "name": "nnc",
+            "type": "string"
+          },
+          {
+            "name": "cap",
+            "type": "Capability"
+          },
+          {
+            "name": "args",
+            "type": "bytes32"
+          },
+          {
+            "name": "prf",
+            "type": "bytes32[]"
+          }
+        ]
+      },
+      "message": {
+        "iss": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "aud": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "exp": "1800000000",
+        "nnc": "vec-invocation-expired",
+        "cap": {
+          "with": "filecoinpay/storage",
+          "can": "filecoinpay/spend",
+          "nb": "0x64292520c85c00224380435cf8b1e5d2df68f8c6f3cf704c39b357fec6f538f3"
+        },
+        "args": "0x84a74b0eae429195ba601c4e903f2ebea320c7efd177478548b118661cfba775",
+        "prf": [
+          "0x43c90385346d411f2957d0e6017c66dceed8760970a0ea02b06f7b167bbad390"
+        ]
+      },
+      "messagePlain": {
+        "aud": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "exp": 1800000000,
+        "nnc": "vec-invocation-expired",
+        "cap": {
+          "with": "filecoinpay/storage",
+          "can": "filecoinpay/spend",
+          "nb": {
+            "maxAmount": 1,
+            "currency": "USDFC",
+            "payeeAllow": [
+              "f01234"
+            ]
+          }
+        },
+        "args": {
+          "amount": 1,
+          "currency": "USDFC",
+          "payee": "f01234"
+        },
+        "prf": [
+          "0x43c90385346d411f2957d0e6017c66dceed8760970a0ea02b06f7b167bbad390"
+        ],
+        "iss": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e"
+      },
+      "canonical": {
+        "args": "{\"amount\":1,\"currency\":\"USDFC\",\"payee\":\"f01234\"}",
+        "nb": "{\"currency\":\"USDFC\",\"maxAmount\":1,\"payeeAllow\":[\"f01234\"]}"
+      },
+      "signer": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+      "signature": "0x7546256502a0fe7ca0504e58848a8de4abd3683f71ec78a57736aecf112b53ac6ec512b77bdda0d0bbe51b1b4dc3f6a9e0cc33f0b41d526507e63d678654e1ef1b",
+      "digest": "0xe776b51fad8ac264b70b617757f7eb0cadd1f90884afbd01493556a539d8106d",
+      "expect": {
+        "invocation": "rejected",
+        "reason": "invocation expired",
+        "now": 1800000000
+      }
+    },
+    {
+      "name": "invocation:wrong-signer",
+      "kind": "Invocation",
+      "domain": {
+        "name": "UCAN/varsig",
+        "version": "1",
+        "chainId": 1,
+        "salt": "0x9a4c8ba5fe0a293505f1c35b352daa918a9877c337fea02e03ff19b2ef2c1811"
+      },
+      "types": {
+        "Capability": [
+          {
+            "name": "with",
+            "type": "string"
+          },
+          {
+            "name": "can",
+            "type": "string"
+          },
+          {
+            "name": "nb",
+            "type": "bytes32"
+          }
+        ],
+        "Invocation": [
+          {
+            "name": "iss",
+            "type": "string"
+          },
+          {
+            "name": "aud",
+            "type": "string"
+          },
+          {
+            "name": "exp",
+            "type": "uint64"
+          },
+          {
+            "name": "nnc",
+            "type": "string"
+          },
+          {
+            "name": "cap",
+            "type": "Capability"
+          },
+          {
+            "name": "args",
+            "type": "bytes32"
+          },
+          {
+            "name": "prf",
+            "type": "bytes32[]"
+          }
+        ]
+      },
+      "message": {
+        "iss": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "aud": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "exp": "1800000600",
+        "nnc": "vec-invocation-forged",
+        "cap": {
+          "with": "filecoinpay/storage",
+          "can": "filecoinpay/spend",
+          "nb": "0x64292520c85c00224380435cf8b1e5d2df68f8c6f3cf704c39b357fec6f538f3"
+        },
+        "args": "0x84a74b0eae429195ba601c4e903f2ebea320c7efd177478548b118661cfba775",
+        "prf": [
+          "0x43c90385346d411f2957d0e6017c66dceed8760970a0ea02b06f7b167bbad390"
+        ]
+      },
+      "messagePlain": {
+        "iss": "did:pkh:eip155:1:0x28ec7361dd86246B1546CE577d7cfD3100FEde9e",
+        "aud": "did:pkh:eip155:1:0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "exp": 1800000600,
+        "nnc": "vec-invocation-forged",
+        "cap": {
+          "with": "filecoinpay/storage",
+          "can": "filecoinpay/spend",
+          "nb": {
+            "maxAmount": 1,
+            "currency": "USDFC",
+            "payeeAllow": [
+              "f01234"
+            ]
+          }
+        },
+        "args": {
+          "amount": 1,
+          "currency": "USDFC",
+          "payee": "f01234"
+        },
+        "prf": [
+          "0x43c90385346d411f2957d0e6017c66dceed8760970a0ea02b06f7b167bbad390"
+        ]
+      },
+      "canonical": {
+        "args": "{\"amount\":1,\"currency\":\"USDFC\",\"payee\":\"f01234\"}",
+        "nb": "{\"currency\":\"USDFC\",\"maxAmount\":1,\"payeeAllow\":[\"f01234\"]}"
+      },
+      "signer": "did:pkh:eip155:1:0xd03c7AB5Af7B530b046c7405728e73CC7B9229d7",
+      "signature": "0x6e3e6ac35f73809dfe70bd70d366621298d3948b6cb57cbd43dee11df0e53f0b6fea00659f9a64e8321d45fa26dd69532fe15df37d28ee11bf1487858f5c158d1c",
+      "digest": "0x2ef8ea51d1c1011bfe21a4db1f5010e163c4c18c0baf4e7bcf8d2e8824fa28a6",
+      "expect": {
+        "invocation": "rejected",
+        "reason": "signature does not match",
+        "now": 1800000000
+      },
+      "actualSigner": "did:pkh:eip155:1:0xd03c7AB5Af7B530b046c7405728e73CC7B9229d7"
     },
     {
       "name": "receipt:valid",

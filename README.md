@@ -87,12 +87,27 @@ new capability does not need a new verifier:
 
 ## Test vectors
 
-`vectors/vectors.json` holds six vectors: a valid delegation (with the exact
-wallet view), the same delegation after expiry, an escalated child, a valid
-invocation, an invocation for the wrong service, and a service receipt. Each
-carries `domain`, `types`, `message` (the EIP-712 struct), `digest`, `signature`
-and the expected outcome, so a Rust or Go implementation can check itself
-without running this code. `node vectors/check.js` re-derives all six.
+`vectors/vectors.json` holds ten vectors. Each carries `domain`, `types`,
+`message` (the EIP-712 struct), `digest`, `signature`, the signer and the
+expected outcome, so a Rust or Go implementation can check itself without
+running this code.
+
+| Vector | What an implementation must do |
+| --- | --- |
+| `delegation:valid` | accept, and show the wallet view in `walletView` |
+| `delegation:expired` | reject (`expired`) at a time past `exp` |
+| `delegation:expiry-boundary` | reject at `exp` itself: expiry is inclusive |
+| `delegation:not-yet-valid` | reject (`not valid before`) when `nbf` is in the future |
+| `delegation:escalated` | reject a child that widens the parent's limit |
+| `invocation:valid` | accept against the valid delegation |
+| `invocation:wrong-audience` | reject an invocation addressed to another service |
+| `invocation:expired` | reject at `exp` |
+| `invocation:wrong-signer` | reject when `iss` claims one key but the signature recovers to another |
+| `receipt:valid` | accept the receipt the service returns |
+
+`node vectors/check.js` re-derives all ten, and for a rejected vector it also
+checks that the rejection reason matches the one the vector states, so a
+divergence in *why* an implementation says no is caught, not just that it said no.
 
 ## Limits of this prototype
 

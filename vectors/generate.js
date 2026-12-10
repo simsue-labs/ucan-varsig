@@ -43,7 +43,7 @@ function push(name, envelope, expect, extra = {}) {
       : kind === 'Invocation'
         ? { args: canonicalJSON(envelope.payload.args ?? {}), nb: canonicalJSON(envelope.payload.cap.nb ?? {}) }
         : {},
-    signer: envelope.payload.iss,
+    signer: extra.actualSigner ?? envelope.payload.iss,
     signature: envelope.sig,
     digest: digest(envelope),
     expect,
@@ -76,6 +76,29 @@ const escalated = await signDelegation(agent, {
 });
 push('delegation:escalated', escalated, { chain: 'rejected', reason: 'escalated capability', now: NOW });
 
+// 3b. A delegation whose exp equals the verification time (expiry is inclusive:
+//     a delegation must be rejected at exp, not only after it).
+const boundary = await signDelegation(owner, {
+  aud: didPkh(agent.address),
+  nbf: NOW - 60,
+  exp: NOW,
+  nnc: 'vec-delegation-expiry-boundary',
+  att: [{ with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1 } }],
+  prf: [],
+});
+push('delegation:expiry-boundary', boundary, { chain: 'rejected', reason: 'expired', now: NOW });
+
+// 3c. A delegation that is not valid yet.
+const future = await signDelegation(owner, {
+  aud: didPkh(agent.address),
+  nbf: NOW + 3600,
+  exp: NOW + 86400,
+  nnc: 'vec-delegation-not-yet-valid',
+  att: [{ with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1 } }],
+  prf: [],
+});
+push('delegation:not-yet-valid', future, { chain: 'rejected', reason: 'not valid before', now: NOW });
+
 // 4. A valid invocation against the good delegation.
 const service = createService({ privateKey: '0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6', clock: () => NOW });
 const goodInvocation = await signInvocation(agent, {
@@ -98,6 +121,30 @@ const wrongAudience = await signInvocation(agent, {
   prf: [digest(goodDelegation)],
 });
 push('invocation:wrong-audience', wrongAudience, { invocation: 'rejected', reason: 'different service', now: NOW });
+
+// 5b. An invocation whose exp equals the verification time.
+const expiredInvocation = await signInvocation(agent, {
+  aud: service.serviceDid,
+  exp: NOW,
+  nnc: 'vec-invocation-expired',
+  cap: { with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1, currency: 'USDFC', payeeAllow: ['f01234'] } },
+  args: { amount: 1, currency: 'USDFC', payee: 'f01234' },
+  prf: [digest(goodDelegation)],
+});
+push('invocation:expired', expiredInvocation, { invocation: 'rejected', reason: 'invocation expired', now: NOW });
+
+// 5c. An invocation that claims to be issued by the agent but is signed by another
+//     key. An implementation that only checks the fields would accept it.
+const forged = await signInvocation(interloper, {
+  iss: didPkh(agent.address), // claims to be the agent
+  aud: service.serviceDid,
+  exp: NOW + 600,
+  nnc: 'vec-invocation-forged',
+  cap: { with: 'filecoinpay/storage', can: 'filecoinpay/spend', nb: { maxAmount: 1, currency: 'USDFC', payeeAllow: ['f01234'] } },
+  args: { amount: 1, currency: 'USDFC', payee: 'f01234' },
+  prf: [digest(goodDelegation)],
+});
+push('invocation:wrong-signer', forged, { invocation: 'rejected', reason: 'signature does not match', now: NOW }, { actualSigner: didPkh(interloper.address) });
 
 // 6. The receipt the service returns for the good invocation.
 const result = await service.invoke({ chain: [goodDelegation], invocation: goodInvocation });

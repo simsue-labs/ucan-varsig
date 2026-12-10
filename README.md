@@ -25,7 +25,27 @@ npm test                  # 27 tests (signature, chain, attenuation, service, co
 npm run demo              # owner -> agent -> service, 3 payments, 3 attack cases
 npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector
+(cd interop/go && go run . ../../vectors/vectors.json)   # the same vectors, in Go
 PORT=8787 npm run serve   # the reference service over HTTP
+```
+
+## A second implementation, in Go
+
+The vectors are only a specification if another language can consume them. `interop/go/`
+is a Go program that shares no code with the JavaScript reference: it rebuilds the EIP-712
+type strings from the file, recomputes every digest from the typed data, and recovers the
+signer with go-ethereum's secp256k1. It passes all ten vectors, so the 32 bytes a wallet
+signs and the address that comes back are properties of the format rather than of one
+library.
+
+It deliberately stops at the boundary the vectors draw: digest and signer are portable
+facts, while expiry, escalation, audience and replay are the verifier's decisions, and the
+Go program prints the outcome each vector *requires* instead of pretending to re-implement
+a verifier it does not have. Milestone 2 of the RFP extends this consumer to the
+authorisation half; the digest half is here and runs in CI (`go-interop` job).
+
+```
+cd interop/go && go run . ../../vectors/vectors.json
 ```
 
 ## Why EIP-712 and not another signature envelope

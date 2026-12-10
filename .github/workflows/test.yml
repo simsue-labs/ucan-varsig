@@ -17,3 +17,13 @@ jobs:
       - run: git diff --exit-code vectors/webauthn.json
       - name: every mutant must be caught
         run: node scripts/mutation_check.mjs
+  go-interop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache-dependency-path: interop/go/go.sum
+      - name: a Go consumer reaches the same digests and signers
+        run: cd interop/go && go run . ../../vectors/vectors.json

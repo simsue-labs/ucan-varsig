@@ -31,8 +31,8 @@ npm test                  # 27 tests (signature, chain, attenuation, service, co
 npm run demo              # owner -> agent -> service, 3 payments, 3 attack cases
 npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector
-(cd interop/go && go run . ../../vectors/vectors.json)   # the same vectors, in Go
-(cd interop/rust && cargo run --release -- ../../vectors/vectors.json)   # and in Rust
+(cd interop/go && go run . ../../vectors/vectors.json ../../vectors/webauthn.json)      # in Go
+(cd interop/rust && cargo run --release -- ../../vectors/vectors.json ../../vectors/webauthn.json)  # in Rust
 PORT=8787 npm run serve   # the reference service over HTTP
 ```
 
@@ -43,7 +43,9 @@ and `interop/rust/` share no code with the JavaScript reference or with each oth
 rebuilds the EIP-712 type strings from the file, recomputes every digest from the typed
 data, and recovers the signer — go-ethereum's secp256k1 in Go, k256 in Rust. Both pass all
 thirteen vectors, so the 32 bytes a wallet signs and the address that comes back are
-properties of the format rather than of one library.
+properties of the format rather than of one library. Each also checks the passkey path
+(`vectors/webauthn.json`): P-256 assertions verified with Go's standard library and with
+p256, rejecting for the same stated reasons as the reference.
 
 It deliberately stops at the boundary the vectors draw: digest and signer are portable
 facts, while expiry, escalation, audience and replay are the verifier's decisions, and the

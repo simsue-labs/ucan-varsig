@@ -90,6 +90,23 @@ a `bytes32` whose length is not 64 hex characters rather than zero-padding it. A
 zero-padding reader is the dangerous one: it would accept a truncated caveat hash and
 compute a digest over a value the wallet never showed.
 
+## 7. DER versus raw signatures on the passkey path
+
+**What happened.** A WebAuthn (ES256) assertion carries its signature in ASN.1 DER, not as
+the fixed 64-byte `r || s` that most secp256k1 APIs take. Go's `ecdsa.VerifyASN1` and
+p256's `Signature::from_der` both expect DER; a consumer that reaches for
+`Signature::from_slice` on a Rust side, or for `crypto.Verify` with a fixed-size buffer on
+a Go side, fails on every valid assertion while reporting "signature does not verify" —
+the same message a genuinely tampered assertion produces, which is the dangerous part.
+
+**Resolution.** Both consumers parse DER explicitly, and both report the reference's reason
+strings (`unexpected ceremony`, `challenge is not a 256-bit digest`,
+`challenge does not match this delegation`, `signature does not verify`). Matching the
+*reason* is deliberate: an implementation that rejects the right vector for the wrong
+reason is still wrong, and the vector file states which reason is expected.
+
+WebAuthn vectors: 4/4 in JavaScript, Go and Rust.
+
 ## What this list says about the format
 
 None of the six required a change to the bytes a wallet signs. Every one of them is a

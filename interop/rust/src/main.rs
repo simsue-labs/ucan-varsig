@@ -19,6 +19,8 @@ use serde_json::Value;
 use sha3::{Digest, Keccak256};
 use std::collections::BTreeSet;
 
+mod webauthn;
+
 fn keccak(bytes: &[u8]) -> [u8; 32] {
     let mut out = [0u8; 32];
     out.copy_from_slice(&Keccak256::digest(bytes));
@@ -172,8 +174,15 @@ fn hex_bytes(s: &str) -> Result<Vec<u8>, String> {
 }
 
 fn main() {
-    let path = std::env::args()
-        .nth(1)
+    let args: Vec<String> = std::env::args().collect();
+    // A second argument runs the WebAuthn vectors instead: a passkey signs the same digest
+    // through a different signature scheme, and both must agree with the reference.
+    if let Some(wa) = args.get(2) {
+        std::process::exit(webauthn::run(wa));
+    }
+    let path = args
+        .get(1)
+        .cloned()
         .unwrap_or_else(|| "vectors/vectors.json".to_string());
     let raw = std::fs::read_to_string(&path).unwrap_or_else(|e| {
         eprintln!("{}: {}", path, e);

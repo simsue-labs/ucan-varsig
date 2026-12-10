@@ -215,6 +215,11 @@ func main() {
 	if len(os.Args) > 1 {
 		path = os.Args[1]
 	}
+	// A second argument runs the WebAuthn vectors instead: a passkey signs the same digest
+	// through a different signature scheme, and both must agree with the reference.
+	if len(os.Args) > 2 {
+		os.Exit(checkWebauthn(os.Args[2]))
+	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

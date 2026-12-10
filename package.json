@@ -4,9 +4,11 @@
   "description": "EIP-712 varsig codec for UCAN delegations, invocations and receipts, with an AI-agent reference flow",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "demo": "node demo/demo.js",
     "vectors": "node vectors/generate.js",
     "serve": "node service/cli.js"

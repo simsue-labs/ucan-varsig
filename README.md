@@ -21,7 +21,7 @@ Everything here runs offline with fixed keys, so it is reproducible.
 
 ```
 npm install
-npm test                  # 10 unit tests (signature, chain, attenuation, service)
+npm test                  # 24 tests (signature, chain, attenuation, service, concurrency)
 npm run demo              # owner -> agent -> service, 3 payments, 3 attack cases
 npm run vectors           # regenerate vectors/vectors.json
 node vectors/check.js     # independent check of every vector
@@ -126,14 +126,34 @@ into two payments, so the service keys an authorisation by its EIP-712 digest:
 Four tests cover those four sentences (`test/ucan.test.js`), and one of them was
 written because a mutant caught the suite missing the case.
 
+### Concurrent copies, and the race the guard had
+
+Sequential retries were covered; two copies arriving *together* were not. The
+guard read `seen`, then awaited the receipt signature, then wrote `seen` and moved
+the ledger — and every call that arrived inside that suspension point saw the state
+as it was. Measured on the previous version (`test/concurrency.test.js`, three
+tests):
+
+- two copies of one authorisation sent in the same tick drew **two receipts** and
+  charged twice (`one authorisation, one charge` was false under concurrency);
+- four distinct invocations of 2 against a delegated limit of 5 **all four passed**,
+  spending 8 of a 5 allowance, because each read `spentAfter` before any wrote it.
+
+The fix reserves the authorisation and the spend **before** the first `await`, and
+rolls the reservation back if signing throws; a copy that arrives while the first
+is still being signed waits on the first's promise and reports `replayed: true`.
+The three tests now pass, and two mutants (reserve-after-await,
+pending-copy-not-awaited) keep them honest.
+
 ## Mutation check
 
 `node scripts/mutation_check.mjs` breaks one rule at a time and requires the
 suite to notice: the caveat upper bound, the parent→child link, the proof link,
-and the replay guard. Last run: **4/4 caught** (15 tests). The first run caught
-3/4 and exposed a real gap — nothing tested an unlinked chain whose capability
-*was* covered — which is now `a delegation signed by a party the parent never
-authorised is rejected`.
+the replay guard and the concurrency reservation. Last run: **6/6 caught**
+(24 tests). The first run caught 3/4 and exposed a real gap — nothing tested an
+unlinked chain whose capability *was* covered — which is now `a delegation signed
+by a party the parent never authorised is rejected`. The concurrency pair was
+added after the tests were written, and both mutants are caught.
 
 
 ## Limits of this prototype

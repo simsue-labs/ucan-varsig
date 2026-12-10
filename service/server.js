@@ -42,6 +42,9 @@ export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1
     if (prior) {
       // Same authorisation, sent again: the same receipt comes back and the
       // ledger does not move. A retry is not a second payment.
+      // If the first copy is still being signed, wait for it: two requests that
+      // arrive together must produce one receipt, not two.
+      if (prior.pending) return { ...(await prior.pending), replayed: true };
       return { ...prior.out, replayed: true };
     }
     const bound = nonces.get(String(inv.nnc));
@@ -85,21 +88,46 @@ export function createService({ privateKey, chainId = 1, url = 'http://127.0.0.1
                 ? 'above the per-invocation cap'
                 : 'delegated limit exceeded',
     };
-    const receipt = await signReceipt(serviceWallet, {
-      iss: serviceDid,
-      aud: inv.iss,
-      inv: digest(envelope),
-      status,
-      result: hashBytes(result),
-      exp: now + 3600,
-    }, chainId);
-    state.spent = status === 0 ? next : state.spent;
+    // Reserve the authorisation and the spend *before* the first await. Signing
+    // is asynchronous, so the check above and the write below were separated by a
+    // suspension point: two copies arriving in the same tick both passed the
+    // check and both took a receipt (and two different invocations both read the
+    // same `spent` and could overshoot the cumulative limit). The reservation is
+    // rolled back if signing throws, so a failure never spends.
+    const spentBefore = state.spent;
+    let settle;
+    let fail;
+    const pendingOut = new Promise((resolve, reject) => { settle = resolve; fail = reject; });
+    pendingOut.catch(() => {});   // a rollback nobody is waiting on is not an error
+    const row = { out: null, at: now, nonce: String(inv.nnc), pending: pendingOut };
+    seen.set(invDigest, row);
+    nonces.set(String(inv.nnc), invDigest);
+    if (status === 0) state.spent = next;
+
+    let receipt;
+    try {
+      receipt = await signReceipt(serviceWallet, {
+        iss: serviceDid,
+        aud: inv.iss,
+        inv: digest(envelope),
+        status,
+        result: hashBytes(result),
+        exp: now + 3600,
+      }, chainId);
+    } catch (err) {
+      state.spent = spentBefore;
+      seen.delete(invDigest);
+      if (nonces.get(String(inv.nnc)) === invDigest) nonces.delete(String(inv.nnc));
+      fail(err);
+      throw err;
+    }
     const record = { receipt, result, at: now };
     state.receipts.push(record);
     receipts.push(record);
     const out = { ok: status === 0, receipt, result };
-    seen.set(invDigest, { out, at: now, nonce: String(inv.nnc) });
-    nonces.set(String(inv.nnc), invDigest);
+    row.out = out;
+    row.pending = null;
+    settle(out);
     return out;
   }
 

@@ -30,6 +30,20 @@ const MUTANTS = [
     breaks: 'a child that does not name the parent it extends',
   },
   {
+    name: 'reservation-after-await',
+    file: 'service/server.js',
+    find: 'if (status === 0) state.spent = next;',
+    replace: 'if (false) state.spent = next;',
+    breaks: 'the spend is reserved before the receipt is signed (concurrent calls overshoot the limit)',
+  },
+  {
+    name: 'pending-copy-not-awaited',
+    file: 'service/server.js',
+    find: 'if (prior.pending) return { ...(await prior.pending), replayed: true };',
+    replace: '',
+    breaks: 'a copy that arrives while the first is being signed waits for it',
+  },
+  {
     name: 'replay-guard-removed',
     file: 'service/server.js',
     find: 'if (prior) {',
@@ -38,7 +52,7 @@ const MUTANTS = [
   },
 ];
 
-const TEST = ['--test', 'test/ucan.test.js'];
+const TEST = ['--test', 'test/ucan.test.js', 'test/concurrency.test.js'];
 
 function runSuite() {
   return spawnSync('node', TEST, { encoding: 'utf8' });

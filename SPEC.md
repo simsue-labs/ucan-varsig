@@ -1,8 +1,17 @@
 # SPEC — UCAN/varsig over EIP-712
 
-Version 0.1 (draft). This document says exactly what is signed, what a wallet
-shows, and which conversions are normative. It exists so three implementations
-(JS, Rust, Go) can agree byte for byte.
+Version 1.0-rc1. This document says exactly what is signed, what a wallet shows,
+and which conversions are normative. It exists so three implementations (JS,
+Rust, Go) can agree byte for byte.
+
+**Status.** Release candidate, frozen for interoperability: the type sets, the
+canonical-JSON rules, the identifiers, the proof binding and the validation
+order are normative and `vectors/vectors.json` holds thirteen vectors that pin
+them. Implementations that pass all thirteen: `vectors/check.js` (ethers, the
+reference), `interop/go` (go-ethereum) and `interop/rust` (k256), each in CI.
+What keeps this at rc1 rather than 1.0: the UCAN maintainers have not reviewed
+it yet, and §10 lists what is deliberately not specified. Changes from this
+point are recorded in `docs/CHANGELOG.md`.
 
 ## 1. Domain
 
@@ -63,6 +72,18 @@ Canonical JSON, normative:
 
 The wallet shows the decoded caveats next to the capability, so what it renders
 is the preimage of the hash it signs (see §7).
+
+Two rules make this portable, and neither is obvious:
+
+* **the digest is computed over `message`, not over `messagePlain`.** The
+  vectors carry both: `message` is the EIP-712 struct (bytes32 fields already
+  hashed) and is the hashing input; `messagePlain` is the UCAN payload and
+  exists to describe the envelope and let a consumer rebuild `message`.
+* **a `uint64` that does not survive JSON is carried as a decimal string.**
+  Above 2^53 a JSON reader loses precision, so `messagePlain` writes every
+  `uint64` as a string. A consumer that hashes `messagePlain` without converting
+  computes a different digest for those expiries — a difference no test would
+  ever catch, because 2^53 seconds is 285 million years.
 
 ## 5. Proofs
 

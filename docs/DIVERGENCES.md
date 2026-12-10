@@ -48,7 +48,7 @@ failing test.
 
 **Resolution.** The digest is always computed from `message`, never from `messagePlain`;
 `messagePlain` exists to describe the payload and to let a consumer rebuild `message`
-itself. The rule is written into `SPEC.md` §3 and into the `$comment` of the vector file,
+itself. The rule is written into `SPEC.md` §4 and into the `$comment` of the vector file,
 and both non-JS consumers take `message` as the hashing input.
 
 ## 4. Arrays: elements are hashed, not concatenated strings

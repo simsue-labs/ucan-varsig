@@ -117,6 +117,25 @@ between implementations. The reference order, which the tests assert:
 A failure at any step rejects the whole request; partial application is never
 allowed (the service in this repository only debits the ledger on status 0).
 
+### 6.1 Two layers: what a chain verifier proves, and what the service enforces
+
+Steps 1–6 are about the *chain of authority*, and any verifier can check them offline from
+the envelopes alone. Step 7 is different in kind: `maxAmount`, `payeeAllow` and `currency`
+describe a spend, and a spend is a fact about the world the service is about to change, not
+about the envelopes. So the split is:
+
+| rule | checked by | visible to an offline verifier |
+| --- | --- | --- |
+| signatures, time windows, chain links, attenuation, invocation binding | any verifier (`validateInvocation`) | **yes** |
+| `payeeAllow`, `currency`, per-call cap, cumulative budget | the service, at execution | **no** — the receipt records the decision |
+
+This matters to a reader implementing from this document: an invocation that names a payee
+outside the delegation's `payeeAllow` is a well-formed envelope that the *service* refuses
+(`outside delegated scope`, status 1, receipt kept). A client that only runs
+`validateInvocation` will not catch it, and should not expect to — the caveat is enforced
+where the money moves. `service/server.js` is the reference for that layer, and
+`test/delegation-scope.test.js` is where the refusal is pinned.
+
 ## 7. Wallet rendering
 
 `describeDelegation()` returns the object a wallet should display:

@@ -34,7 +34,7 @@ commands are in the second column of each table.
 | --- | --- | --- |
 | a pull request or issue in the UCAN Receipt repository carrying the proposed fields and vectors | **not started** | `SPEC.md` §9 drafts the fields (`iss, aud, inv, status, result, exp`); the proposal itself, with vectors, needs to be opened upstream. |
 | a docs page a developer can follow end to end against the reference service | **met** | `docs/GUIDE.md`: four steps (wallet signature, off-chain chain verification, budget enforcement with the reserve-first rule, receipt verification), each with the command or code that produces it, and the edge cases stated. It doubles as the M3 video script. |
-| a demo video under five minutes | **not started** | — |
+| a demo video under five minutes | **met: 90 seconds** | `docs/demo.mp4`, drawn from real output rather than a screen recording: `scripts/demo_video_capture.mjs` runs the reference flow and the offline verifier, and `scripts/demo_video.py` draws the frames from what it printed (`data/capture.json` is kept with it). The clip shows the 5 USDFC delegation, 2 → 4.5 of 5 spent, the third order refused, three attacks refused with reasons, a receipt verifying offline, and the same receipt rejected once one field is changed. |
 | maintainer feedback recorded together with the changes made in response | **not started** | Depends on the two items above. |
 
 ## What this table changes about the work
